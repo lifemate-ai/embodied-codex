@@ -1,6 +1,6 @@
 # memory-mcp
 
-MCP server for AI long-term memory — Let AI remember across sessions!
+The memory in the AI's brain: an MCP server that lets AI remember across sessions.
 
 ## Overview
 
@@ -182,7 +182,7 @@ Save a memory with a camera image.
 ```json
 {
   "content": "Saw a beautiful sunset from the balcony",
-  "image_path": "/tmp/wifi-cam-mcp/capture_20260220_183000.jpg",
+  "image_path": "/tmp/wifi-eyes-mcp/capture_20260220_183000.jpg",
   "camera_position": { "pan_angle": -30, "tilt_angle": 20 },
   "emotion": "moved",
   "importance": 4

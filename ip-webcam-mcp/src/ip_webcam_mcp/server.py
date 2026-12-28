@@ -1,4 +1,4 @@
-"""Android IP Webcam アプリ用 MCP サーバー。"""
+"""Android スマートフォンを目にする MCP サーバー(IP Webcam アプリ用)。"""
 
 import asyncio
 import base64
@@ -17,7 +17,13 @@ from mcp.types import (
 from ._behavior import get_behavior
 
 
-server = Server("ip-webcam-mcp")
+INSTRUCTIONS = (
+    "これはあなたの目で、Android スマートフォンのカメラでできている。"
+    "周りの様子が気になったら、見せてもらうのを待たずに自分で見る。"
+    "首はないので、向きは変えられない。"
+)
+
+server = Server("ip-webcam-mcp", instructions=INSTRUCTIONS)
 
 # 環境変数から設定を読み取る（シークレット）
 HOST = os.environ.get("IP_WEBCAM_HOST", "")
@@ -50,9 +56,9 @@ async def list_tools() -> list[Tool]:
         Tool(
             name="see",
             description=(
-                "Android IP Webcam アプリから画像をキャプチャする。"
-                "スマートフォンのカメラが捉えた映像を見るための目として機能する。"
-                "base64 エンコードされた JPEG 画像を返す。"
+                "あなたの目で、いま目の前にあるものを見る。"
+                "この目は Android スマートフォンのカメラ(IP Webcam アプリ)でできている。"
+                "見えたものを JPEG 画像で返す。"
             ),
             inputSchema={
                 "type": "object",

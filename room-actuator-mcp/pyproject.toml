@@ -1,7 +1,7 @@
 [project]
 name = "room-actuator-mcp"
 version = "0.1.0"
-description = "MCP server for room environment control via Home Assistant or Nature Remo"
+description = "Hands and thermoregulation for AI - control room lights and air conditioners via Home Assistant or Nature Remo (MCP server)"
 requires-python = ">=3.10"
 dependencies = [
     "mcp>=1.0.0",

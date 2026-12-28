@@ -1,8 +1,8 @@
 # Copy to wifi-cameras.toml at the repository root and set actual camera IPs.
-# MCP registration stays as one wifi-cam server regardless of camera count.
+# MCP registration stays as one wifi-eyes server regardless of camera count.
 # Set camera account credentials below; this local file is ignored by Git.
 # Optional alternative: username_env / password_env can reference environment variables.
-# Changes are loaded when wifi-cam-mcp restarts.
+# Changes are loaded when wifi-eyes-mcp restarts.
 default_camera = "inside"
 
 # Optional: two cameras you want to use as a left/right pair.

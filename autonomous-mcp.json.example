@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "wifi-cam": {
+    "wifi-eyes": {
       "command": "uv",
-      "args": ["--directory", "/home/YOUR_USERNAME/repo/embodied-codex/wifi-cam-mcp", "run", "wifi-cam-mcp"],
+      "args": ["--directory", "/home/YOUR_USERNAME/repo/embodied-codex/wifi-eyes-mcp", "run", "wifi-eyes-mcp"],
       "env": {
         "TAPO_CAMERA_HOST": "192.168.1.XXX",
         "TAPO_USERNAME": "your-tapo-username",

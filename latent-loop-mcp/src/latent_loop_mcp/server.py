@@ -23,11 +23,19 @@ def _tool_text(payload: Any) -> list[TextContent]:
     return [TextContent(type="text", text=json.dumps(payload, ensure_ascii=False))]
 
 
+INSTRUCTIONS = (
+    "This is the part of your brain that thinks things over. Use it for questions that "
+    "need several rounds of reasoning: keep candidate answers, facts and open questions "
+    "here, and let it tell you when you have thought enough. Skip it for simple one-shot "
+    "answers."
+)
+
+
 class LatentLoopMCPServer:
     """MCP server that exposes latent-loop tools."""
 
     def __init__(self) -> None:
-        self._server = Server("latent-loop-mcp")
+        self._server = Server("latent-loop-mcp", instructions=INSTRUCTIONS)
         self._server_config = ServerConfig.from_env()
         self._config = LatentLoopConfig.from_env()
         self._store: LatentLoopStore | None = None
@@ -40,7 +48,7 @@ class LatentLoopMCPServer:
             return [
                 Tool(
                     name="start_loop",
-                    description="Start a recurrent-style reasoning loop.",
+                    description="Start thinking something over: begin a recurrent-style reasoning loop.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -64,7 +72,7 @@ class LatentLoopMCPServer:
                 ),
                 Tool(
                     name="commit_iteration",
-                    description="Commit one loop iteration and receive a halting decision.",
+                    description="Record one round of your thinking and learn whether to keep thinking or stop.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -147,7 +155,7 @@ class LatentLoopMCPServer:
                 ),
                 Tool(
                     name="finalize_loop",
-                    description="Return the best candidate and compact trace for a loop.",
+                    description="Settle on an answer: return the best candidate and compact trace for a loop.",
                     inputSchema={
                         "type": "object",
                         "properties": {"loop_id": {"type": "string"}},

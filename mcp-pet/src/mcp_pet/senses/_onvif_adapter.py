@@ -1,7 +1,7 @@
 """ONVIF PTZ camera adapter.
 
 Handles connection lifecycle, image capture (ONVIF snapshot + RTSP fallback),
-and PTZ control via RelativeMove. Adapted from wifi-cam-mcp's TapoCamera.
+and PTZ control via RelativeMove. Adapted from wifi-eyes-mcp's TapoCamera.
 
 Requires optional dependency: pip install mcp-pet[ptz]
 """

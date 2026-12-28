@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "social-state-mcp"
 version = "0.1.0"
-description = "MCP server for present-moment social state inference"
+description = "Reading the room for AI - present-moment social state inference (MCP server)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

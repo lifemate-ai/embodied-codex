@@ -1,7 +1,7 @@
 [project]
 name = "desire-system"
 version = "0.1.0"
-description = "Autonomous desire system for embodied Codex - gives Kokone inner drives"
+description = "Inner drives for AI - the desires that rise in Kokone's body over time (MCP server)"
 requires-python = ">=3.10"
 dependencies = [
     "chromadb>=0.5.0",

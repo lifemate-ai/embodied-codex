@@ -56,9 +56,9 @@ language = "ja"
 
 ### 開通まで
 
-- **問題1: Whisper未インストール** → `uv pip install ".[transcribe]"` で解決（wifi-cam MCP側）
+- **問題1: Whisper未インストール** → `uv pip install ".[transcribe]"` で解決（wifi-eyes MCP側）
 - **問題2: 音声が無音（RMS 8/32768）** → Tapoカメラのマイクがアプリでミュートされていた。開発者が発見して解除
-- **問題3: hearing MCPが.mcp.jsonに未登録** → tts MCPと一緒に追加
+- **問題3: hearing MCPが.mcp.jsonに未登録** → voice MCPと一緒に追加
 - **問題4: hearing-hook.shがUserPromptSubmitフックに未登録** → settings.jsonに追加
 - **問題5: $CLAUDE_PROJECT_DIRのパス解決** → シンボリックリンクで解決（絶対パス必須）
 - **問題6: PIDファイル消失** → ワーカーが旧セッションから引き継がれていてPIDファイルが消えていた。手動で書いて解決

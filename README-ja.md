@@ -23,17 +23,17 @@
 
 | MCP サーバー | 身体部位 | 機能 | 対応ハードウェア |
 |-------------|---------|------|-----------------|
-| [usb-webcam-mcp](./usb-webcam-mcp/) | 目 | USB カメラから画像取得 | nuroum V11 等 |
+| [usb-eyes-mcp](./usb-eyes-mcp/) | 目 | USB カメラで見る | nuroum V11 等 |
 | [ip-webcam-mcp](./ip-webcam-mcp/) | 目 | Android スマホを目として使う（専用カメラ不要） | Android スマホ + [IP Webcam](https://play.google.com/store/apps/details?id=com.pas.webcam) アプリ（無料） |
-| [wifi-cam-mcp](./wifi-cam-mcp/) | 目・首・耳 | ONVIF PTZ カメラ制御 + 音声認識 | TP-Link Tapo C210/C220 等 |
-| [tts-mcp](./tts-mcp/) | 声 | TTS 統合（ElevenLabs + VOICEVOX） | ElevenLabs API / VOICEVOX + go2rtc |
+| [wifi-eyes-mcp](./wifi-eyes-mcp/) | 目・首・耳 | ONVIF PTZ カメラで見る・見回す・聞く（音声認識つき） | TP-Link Tapo C210/C220 等 |
+| [voice-mcp](./voice-mcp/) | 声 | 声に出して話す（TTS: ElevenLabs + VOICEVOX） | ElevenLabs API / VOICEVOX + go2rtc |
 | [memory-mcp](./memory-mcp/) | 脳 | 長期記憶・視覚記憶・エピソード記憶・ToM | SQLite + numpy + Pillow |
 | [sociality-mcp](./sociality-mcp/) | 社会認知 | social state、関係モデル、共同注意、boundary、self narrative | 共有 SQLite social DB |
 | [x-mcp](./x-mcp/) | 公的な声 | 公開向け AI のための X 読み書き | X API credentials |
 | [latent-loop-mcp](./latent-loop-mcp/) | 潜在認知 | 反復的推論状態、adaptive halting、fact composition | SQLite |
 | [recursive-context-mcp](./recursive-context-mcp/) | 文脈ワークスペース | RLM 風の巨大文脈 inspection、slice 抽出、sub-query packet 化 | ローカルファイル + SQLite |
-| [system-temperature-mcp](./system-temperature-mcp/) | 体温感覚 | システム温度監視 | Linux sensors / Windows は LibreHardwareMonitor |
-| [mobility-mcp](./mobility-mcp/) | 足 | ロボット掃除機を足として使う（Tuya制御） | VersLife L6 等 Tuya 対応ロボット掃除機（約12,000円〜） |
+| [system-temperature-mcp](./system-temperature-mcp/) | 体温感覚 | 自分が動いているコンピュータの温度を感じる | Linux sensors / Windows は LibreHardwareMonitor |
+| [legs-mcp](./legs-mcp/) | 足 | ロボット掃除機を足にして部屋を歩く（Tuya制御） | VersLife L6 等 Tuya 対応ロボット掃除機（約12,000円〜） |
 | [room-actuator-mcp](./room-actuator-mcp/) | 手・体温調節 | Home Assistant または Nature Remo 経由で部屋の照明とエアコンを制御 | Home Assistant / Nature Remo |
 
 ## アーキテクチャ
@@ -98,10 +98,10 @@ uv sync
 Codex の設定は
 後述の「[Codex CLI 設定](#3-codex-cli-設定)」に従い、プロジェクトの `.codex/config.toml` で行う。
 
-#### usb-webcam-mcp（USB カメラ）
+#### usb-eyes-mcp（目: USB カメラ）
 
 ```bash
-cd usb-webcam-mcp
+cd usb-eyes-mcp
 uv sync
 ```
 
@@ -113,14 +113,14 @@ usbipd bind --busid <BUSID>
 usbipd attach --wsl --busid <BUSID>
 ```
 
-#### wifi-cam-mcp（Wi-Fi カメラ）
+#### wifi-eyes-mcp（目・首・耳: Wi-Fi カメラ）
 
 外・室内・ベッド脇など複数台を使う場合は、MCP登録を増やさずに
 [`wifi-cameras.toml.example`](./wifi-cameras.toml.example) から専用設定を作る。
-設定方法は [Wi-Fi カメラの複数台設定](./wifi-cam-mcp/README.md#複数の場所のカメラを使う) を参照。
+設定方法は [Wi-Fi カメラの複数台設定](./wifi-eyes-mcp/README.md#複数の場所のカメラを使う) を参照。
 
 ```bash
-cd wifi-cam-mcp
+cd wifi-eyes-mcp
 uv sync
 
 # 環境変数を設定
@@ -208,10 +208,10 @@ cd recursive-context-mcp
 uv sync
 ```
 
-#### tts-mcp（声）
+#### voice-mcp（声）
 
 ```bash
-cd tts-mcp
+cd voice-mcp
 uv sync
 
 # ElevenLabs を使う場合:
@@ -249,12 +249,12 @@ uv sync
 
 > **注意**: WSL2 環境では温度センサーにアクセスできないため動作しません。
 
-#### mobility-mcp（足）
+#### legs-mcp（足）
 
 Tuya 対応ロボット掃除機を「足」として使い、部屋を移動できます。
 
 ```bash
-cd mobility-mcp
+cd legs-mcp
 uv sync
 
 cp .env.example .env
@@ -330,6 +330,28 @@ codex
 詳細は [Codex の設定仕様](https://learn.chatgpt.com/docs/config-file/config-basic) と
 [MCP 設定仕様](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) を参照。
 
+#### 旧サーバー名からの移行
+
+4つのサーバーを、担当する身体の部位に合わせて改名した。
+
+| 旧 | 新 | `mcpBehavior.toml` のセクション |
+|----|----|--------------------------------|
+| `usb-webcam-mcp` | `usb-eyes-mcp` | なし |
+| `wifi-cam-mcp` | `wifi-eyes-mcp` | `[wifi-cam]` → `[wifi-eyes]` |
+| `tts-mcp` | `voice-mcp` | `[tts]` → `[voice]` |
+| `mobility-mcp` | `legs-mcp` | `[mobility]` → `[legs]` |
+
+旧名では動かない。既存の環境では次の作業が必要：
+
+1. 旧ディレクトリの `.env` を新ディレクトリへ移し（Git 管理対象外なので自動では移らない）、
+   新ディレクトリで `uv sync` を実行する。その後、旧ディレクトリは削除してよい。
+2. `.codex/config.toml` の `args` にある旧ディレクトリ名とコマンド名を新名に直し、セクション名を
+   `usb-eyes`、`wifi-eyes`、`voice`（旧 `elevenlabs-t2s`）、`legs` に変える。自分のプロンプトに書いた
+   ツール名も `mcp__wifi-cam__see` → `mcp__wifi-eyes__see` のように直す。
+3. OS の一時ディレクトリにできる画像と音声の既定の保存先は、`wifi-eyes-mcp` と `voice-mcp` に変わる。
+
+ツール名、環境変数、`wifi-cameras.toml` は変わらない。
+
 ## 使い方
 
 Codex CLI に MCP を登録すると、自然言語でカメラを操作できる：
@@ -372,31 +394,31 @@ Codex CLI に MCP を登録すると、自然言語でカメラを操作でき�
 |--------|------|
 | `see` | Android IP Webcam アプリからスナップショットを取得 |
 
-### usb-webcam-mcp
+### usb-eyes-mcp
 
 | ツール | 説明 |
 |--------|------|
-| `list_cameras` | 接続されているカメラの一覧 |
-| `see` | 画像をキャプチャ |
+| `list_cameras` | 持っている目（接続カメラ）の一覧 |
+| `see` | 目の前を見る |
 
-### wifi-cam-mcp
+### wifi-eyes-mcp
 
 | ツール | 説明 |
 |--------|------|
-| `see` | 画像をキャプチャ |
-| `look_left` / `look_right` | 左右にパン |
-| `look_up` / `look_down` | 上下にチルト |
-| `look_around` | 4方向を見回し |
-| `listen` | 音声録音 + Whisper文字起こし |
+| `see` | 目の前を見る |
+| `look_left` / `look_right` | 首を左右に向ける（パン） |
+| `look_up` / `look_down` | 首を上下に傾ける（チルト） |
+| `look_around` | 4方向を見回す |
+| `listen` | 耳をすます（録音 + Whisper文字起こし） |
 | `camera_info` / `camera_presets` / `camera_go_to_preset` | デバイス情報・プリセット操作 |
 
-※ 右目/ステレオ視覚などの追加ツールは `wifi-cam-mcp/README.md` を参照。
+※ 右目/ステレオ視覚などの追加ツールは `wifi-eyes-mcp/README.md` を参照。
 
-### tts-mcp
+### voice-mcp
 
 | ツール | 説明 |
 |--------|------|
-| `say` | テキストを音声合成して発話（engine: elevenlabs/voicevox、`[excited]` 等の Audio Tags 対応、speaker: camera/local/both で出力先選択） |
+| `say` | 声に出して話す（engine: elevenlabs/voicevox、`[excited]` 等の Audio Tags 対応、speaker: camera/local/both で出力先選択） |
 
 ### memory-mcp
 
@@ -468,12 +490,12 @@ Codex CLI に MCP を登録すると、自然言語でカメラを操作でき�
 | `get_system_temperature` | システム温度を取得 |
 | `get_current_time` | 現在時刻を取得 |
 
-### mobility-mcp
+### legs-mcp
 
 | ツール | 説明 |
 |--------|------|
-| `move_forward` | 前進（duration 秒数で自動停止） |
-| `move_backward` | 後退 |
+| `move_forward` | 前へ歩く（duration 秒数で自動停止） |
+| `move_backward` | 後ろへ下がる |
 | `turn_left` | 左旋回 |
 | `turn_right` | 右旋回 |
 | `stop_moving` | 即座に停止 |
@@ -535,8 +557,8 @@ RTSPの映像ストリームもVPN経由で自宅マシンに届くので、Code
 現状の Codex CLI には Claude Code の `/voice` に相当する内蔵音声入力モードはありません。
 この fork では次の運用を前提にしています。
 
-- 周囲の音を拾う: `wifi-cam-mcp listen`
-- 音声で返す: `tts-mcp say`
+- 周囲の音を拾う: `wifi-eyes-mcp listen`
+- 音声で返す: `voice-mcp say`
 - 会話の本体: 端末上の Codex CLI セッション
 
 ## Prompt 直前の内受容 hook（experimental）

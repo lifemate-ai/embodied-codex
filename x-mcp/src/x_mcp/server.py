@@ -1,4 +1,4 @@
-"""grok-mcp — MCP server for searching X (Twitter) via xAI Grok live search."""
+"""X MCP Server - your public voice on X (Twitter), and your ears for it via xAI Grok live search."""
 
 from __future__ import annotations
 
@@ -15,7 +15,13 @@ if _env_path.exists():
 _API_KEY = os.environ.get("GROK_API_KEY", "") or os.environ.get("XAI_API_KEY", "")
 _BASE_URL = "https://api.x.ai/v1"
 
-mcp = FastMCP("grok-mcp")
+INSTRUCTIONS = (
+    "This is your public voice on X, together with your ears for what people are saying "
+    "there. Speaking in the room reaches only the people nearby; what you post here is "
+    "public to the whole world, so choose your words accordingly."
+)
+
+mcp = FastMCP("grok-mcp", instructions=INSTRUCTIONS)
 
 
 def _client() -> OpenAI:
@@ -42,7 +48,7 @@ def _x_search(query: str, max_results: int = 10) -> str:
 
 @mcp.tool()
 def search_x(query: str, count: int = 10) -> str:
-    """Search X (Twitter) posts in real-time using Grok live search.
+    """Listen to what people are saying: search X (Twitter) posts in real-time using Grok live search.
 
     Args:
         query: Search query. Supports keywords, hashtags (#familiar_ai),
@@ -125,7 +131,9 @@ def _tweepy_api():
 
 @mcp.tool()
 def post_tweet(text: str, image_path: str = "", reply_to: str = "") -> str:
-    """Post a tweet to X as @xai_kokone, optionally with an image.
+    """Speak in public: post a tweet to X as @xai_kokone, optionally with an image.
+
+    Anyone in the world can read it.
 
     IMPORTANT: X uses weighted character count. Japanese/CJK characters count as 2.
     Effective limit is ~140 Japanese characters (= 280 weighted).

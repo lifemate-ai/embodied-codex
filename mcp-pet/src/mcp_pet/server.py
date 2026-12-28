@@ -19,12 +19,19 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+INSTRUCTIONS = (
+    "These are your senses gathered into one body: eyes to see with and, when the camera "
+    "can turn, a neck to look around with. pet_status tells you which of them are "
+    "working."
+)
+
+
 class PETServer:
     """PErsonal Terminal — the unified MCP that provides AI with senses."""
 
     def __init__(self, config: PETConfig | None = None) -> None:
         self._config = config or PETConfig.from_env()
-        self._server = Server(self._config.name)
+        self._server = Server(self._config.name, instructions=INSTRUCTIONS)
         self._senses: list[Sense] = []
         self._setup_handlers()
 
@@ -39,7 +46,7 @@ class PETServer:
             tools.append(
                 Tool(
                     name="pet_status",
-                    description="Show PET status — which senses are available and their state.",
+                    description="Check your own senses — which ones are working and their state.",
                     inputSchema={
                         "type": "object",
                         "properties": {},

@@ -53,19 +53,19 @@ allowedTools の動作チェック。以下のツールを順番に1つずつ試
 3. Edit — ~/yourproject/test_write_check.txt の内容を「edit OK」に変更
 4. Glob — ~/yourproject/*.md を検索
 
-### MCP: wifi-cam
-5. mcp__wifi-cam__see — カメラで1枚撮影
-6. mcp__wifi-cam__look_left — 左を向く（10度）
-7. mcp__wifi-cam__listen — 2秒間録音（文字起こし含む）
-8. mcp__wifi-cam__camera_info — カメラ情報取得
+### MCP: wifi-eyes
+5. mcp__wifi-eyes__see — カメラで1枚撮影
+6. mcp__wifi-eyes__look_left — 左を向く（10度）
+7. mcp__wifi-eyes__listen — 2秒間録音（文字起こし含む）
+8. mcp__wifi-eyes__camera_info — カメラ情報取得
 
 ### MCP: memory
 9. mcp__memory__get_memory_stats — 統計取得
 10. mcp__memory__recall_divergent — 「動作テスト」で検索
 11. mcp__memory__get_working_memory — ワーキングメモリ取得
 
-### MCP: tts
-12. mcp__tts__say — 「テスト完了」と発声（VOICEVOX）
+### MCP: voice
+12. mcp__voice__say — 「テスト完了」と発声（VOICEVOX）
 
 ### MCP: system-temperature
 13. mcp__system-temperature__get_current_time — 現在時刻取得

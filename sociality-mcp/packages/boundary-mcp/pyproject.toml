@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "boundary-mcp"
 version = "0.1.0"
-description = "MCP server for social boundaries, consent, and tact gating"
+description = "A sense of tact for AI - social boundaries and consent (MCP server)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

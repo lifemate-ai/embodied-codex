@@ -20,7 +20,7 @@
 
 | ソース | 経路 | AEC | 接続管理 | 適用場面 |
 |--------|------|-----|---------|---------|
-| **RTSP カメラマイク** | ffmpeg → segment muxer | 自前（時間ゲーティング） | ffmpeg 再接続ループ | 既存 wifi-cam-mcp 構成 |
+| **RTSP カメラマイク** | ffmpeg → segment muxer | 自前（時間ゲーティング） | ffmpeg 再接続ループ | 既存 wifi-eyes-mcp 構成 |
 | **WebRTC (mcp-pet)** | ブラウザ getUserMedia → WebSocket | ブラウザ内蔵 `echoCancellation: true` | ICE 再接続 | mcp-pet 経由でスマホマイク利用 |
 | **ローカルマイク** | sounddevice / pyaudio | OS レベル or なし | デバイス直結 | PC マイク直接利用 |
 

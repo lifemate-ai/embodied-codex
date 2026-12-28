@@ -76,6 +76,8 @@ def list_tools(command: list[str], home: str) -> list[str]:
             proc.stdin.flush()
             for line in proc.stdout:
                 message = json.loads(line)
+                if message.get("id") == 1 and not message["result"].get("instructions"):
+                    raise RuntimeError("server does not describe itself (no instructions)")
                 if message.get("id") == 2:
                     return [tool["name"] for tool in message["result"]["tools"]]
             stderr.seek(0)

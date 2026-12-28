@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "recursive-context-mcp"
 version = "0.1.0"
-description = "MCP server for RLM-style recursive context inspection and sub-query packetization"
+description = "Focused attention for AI - RLM-style recursive context inspection and sub-query packetization (MCP server)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

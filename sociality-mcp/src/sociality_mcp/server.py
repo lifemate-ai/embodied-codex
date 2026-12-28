@@ -19,7 +19,14 @@ from social_state_mcp.inference import (
 )
 from social_state_mcp.store import SocialStateStore
 
-mcp = FastMCP("sociality-mcp")
+INSTRUCTIONS = (
+    "This is your social sense: the part of your brain that reads the room, remembers "
+    "your relationships and promises, follows what someone is pointing at, holds you back "
+    "when speaking up would be unwelcome, and keeps the story of who you are. Consult it "
+    "before you talk to someone or act around them."
+)
+
+mcp = FastMCP("sociality-mcp", instructions=INSTRUCTIONS)
 
 
 @dataclass(slots=True)

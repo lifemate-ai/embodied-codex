@@ -5,28 +5,28 @@
 # Install dependencies with uv sync in each selected package before enabling it.
 # Keep credentials in package .env files / environment variables; see package READMEs.
 # This file configures this trusted project only; user-level MCPs can still be inherited.
-# Keep existing server IDs elevenlabs-t2s and lighting for compatibility.
+# Keep the existing server ID lighting for compatibility.
 
-# Android IP Webcam
+# Eyes: Android IP Webcam
 [mcp_servers.ip-webcam]
 enabled = false
 command = "uv"
 args = ["--directory", "/path/to/embodied-codex/ip-webcam-mcp", "run", "ip-webcam-mcp"]
 
-# USB webcam
-[mcp_servers.usb-webcam]
+# Eyes: USB webcam
+[mcp_servers.usb-eyes]
 enabled = false
 command = "uv"
-args = ["--directory", "/path/to/embodied-codex/usb-webcam-mcp", "run", "usb-webcam-mcp"]
+args = ["--directory", "/path/to/embodied-codex/usb-eyes-mcp", "run", "usb-eyes-mcp"]
 
-# Wi-Fi PTZ camera and hearing
-[mcp_servers.wifi-cam]
+# Eyes, neck and ears: Wi-Fi PTZ camera
+[mcp_servers.wifi-eyes]
 enabled = false
 command = "uv"
-args = ["--directory", "/path/to/embodied-codex/wifi-cam-mcp", "run", "wifi-cam-mcp"]
+args = ["--directory", "/path/to/embodied-codex/wifi-eyes-mcp", "run", "wifi-eyes-mcp"]
 tool_timeout_sec = 120
 
-# Long-term, visual and episodic memory
+# Brain: long-term, visual and episodic memory
 [mcp_servers.memory]
 enabled = false
 command = "uv"
@@ -58,26 +58,26 @@ enabled = false
 command = "uv"
 args = ["--directory", "/path/to/embodied-codex/recursive-context-mcp", "run", "recursive-context-mcp"]
 
-# Unified TTS (ElevenLabs / VOICEVOX)
-[mcp_servers.elevenlabs-t2s]
+# Voice: unified TTS (ElevenLabs / VOICEVOX)
+[mcp_servers.voice]
 enabled = false
 command = "uv"
-args = ["--directory", "/path/to/embodied-codex/tts-mcp", "run", "tts-mcp"]
+args = ["--directory", "/path/to/embodied-codex/voice-mcp", "run", "voice-mcp"]
 tool_timeout_sec = 600
 
-# System temperature (Linux sensors, or LibreHardwareMonitor on Windows; none on macOS)
+# Body temperature (Linux sensors, or LibreHardwareMonitor on Windows; none on macOS)
 [mcp_servers.system-temperature]
 enabled = false
 command = "uv"
 args = ["--directory", "/path/to/embodied-codex/system-temperature-mcp", "run", "system-temperature-mcp"]
 
-# Tuya robot vacuum control
-[mcp_servers.mobility]
+# Legs: Tuya robot vacuum
+[mcp_servers.legs]
 enabled = false
 command = "uv"
-args = ["--directory", "/path/to/embodied-codex/mobility-mcp", "run", "mobility-mcp"]
+args = ["--directory", "/path/to/embodied-codex/legs-mcp", "run", "legs-mcp"]
 
-# Room lights and air conditioner
+# Hands and thermoregulation: room lights and air conditioner
 [mcp_servers.lighting]
 enabled = false
 command = "uv"
@@ -89,7 +89,7 @@ enabled = false
 command = "uv"
 args = ["--directory", "/path/to/embodied-codex/mcp-pet", "run", "mcp-pet"]
 
-# Twilio morning calls (Python 3.11+)
+# Voice over the phone: Twilio morning calls (Python 3.11+)
 [mcp_servers.morning-call]
 enabled = false
 command = "uv"

@@ -8,18 +8,18 @@
 
 ```
 embodied-codex/
-├── usb-webcam-mcp/        # USB ウェブカメラ制御（Python）
-│   └── src/usb_webcam_mcp/
+├── usb-eyes-mcp/          # 目: USB ウェブカメラ（Python）
+│   └── src/usb_eyes_mcp/
 │       └── server.py      # MCP サーバー実装
 │
-├── wifi-cam-mcp/          # Wi-Fi PTZ カメラ制御（Python）
-│   └── src/wifi_cam_mcp/
+├── wifi-eyes-mcp/         # 目・首・耳: Wi-Fi PTZ カメラ（Python）
+│   └── src/wifi_eyes_mcp/
 │       ├── server.py      # MCP サーバー実装
 │       ├── camera.py      # Tapo カメラ制御
 │       └── config.py      # 設定管理
 │
-├── tts-mcp/               # TTS 統合サーバー（ElevenLabs + VOICEVOX）
-│   └── src/tts_mcp/
+├── voice-mcp/             # 声: TTS 統合（ElevenLabs + VOICEVOX）
+│   └── src/voice_mcp/
 │       ├── server.py      # MCP サーバー実装
 │       ├── config.py      # 設定管理
 │       ├── playback.py    # 再生ロジック
@@ -92,18 +92,18 @@ uv run pytest -v       # テストが通ること
 
 ## MCP ツール一覧
 
-### usb-webcam-mcp（目）
+### usb-eyes-mcp（目）
 
 | ツール | パラメータ | 説明 |
 |--------|-----------|------|
-| `list_cameras` | なし | 接続カメラ一覧 |
-| `see` | camera_index?, width?, height? | 画像キャプチャ |
+| `list_cameras` | なし | 持っている目（接続カメラ）の一覧 |
+| `see` | camera_index?, width?, height? | 目の前を見る |
 
-### wifi-cam-mcp（目・首・耳）
+### wifi-eyes-mcp（目・首・耳）
 
 | ツール | パラメータ | 説明 |
 |--------|-----------|------|
-| `see` | なし | 画像キャプチャ |
+| `see` | なし | 目の前を見る |
 | `look_left` | degrees (1-90, default: 30) | 左パン |
 | `look_right` | degrees (1-90, default: 30) | 右パン |
 | `look_up` | degrees (1-90, default: 20) | 上チルト |
@@ -112,9 +112,9 @@ uv run pytest -v       # テストが通ること
 | `camera_info` | なし | デバイス情報 |
 | `camera_presets` | なし | プリセット一覧 |
 | `camera_go_to_preset` | preset_id | プリセット移動 |
-| `listen` | duration (1-30秒), transcribe? | 音声録音 |
+| `listen` | duration (1-30秒), transcribe? | 耳をすます（録音） |
 
-#### wifi-cam-mcp（ステレオ視覚/右目がある場合）
+#### wifi-eyes-mcp（ステレオ視覚/右目がある場合）
 
 | ツール | パラメータ | 説明 |
 |--------|-----------|------|
@@ -182,11 +182,11 @@ uv run pytest -v       # テストが通ること
 **Emotion**: happy, sad, surprised, moved, excited, nostalgic, curious, neutral
 **Category**: daily, philosophical, technical, memory, observation, feeling, conversation
 
-### tts-mcp（声）
+### voice-mcp（声）
 
 | ツール | パラメータ | 説明 |
 |--------|-----------|------|
-| `say` | text, engine?, voice_id?, model_id?, output_format?, voicevox_speaker?, speed_scale?, pitch_scale?, play_audio?, speaker? | TTS で音声合成して発話（ElevenLabs / VOICEVOX 切替対応、speaker: camera/local/both） |
+| `say` | text, engine?, voice_id?, model_id?, output_format?, voicevox_speaker?, speed_scale?, pitch_scale?, play_audio?, speaker? | 声に出して話す（TTS、ElevenLabs / VOICEVOX 切替対応、speaker: camera/local/both） |
 
 ### system-temperature-mcp（体温感覚）
 
@@ -253,18 +253,18 @@ ffplay rtsp://username:password@192.168.1.xxx:554/stream1
 
 ```bash
 # 直接起動してログ確認
-cd wifi-cam-mcp && uv run wifi-cam-mcp
+cd wifi-eyes-mcp && uv run wifi-eyes-mcp
 ```
 
 ## Claude Code 音声モード（/voice）との連携
 
 Claude Code に `/voice` コマンドで音声入力モードを有効にすると、マイクで話しかけるだけでやり取りできる。
-tts-mcp と組み合わせることで**完全な音声対話**が実現する。
+voice-mcp と組み合わせることで**完全な音声対話**が実現する。
 
 ### セットアップ
 
 1. Claude Code で `/voice` を入力して音声モードを有効化
-2. tts-mcp が起動していることを確認（`~/.codex/config.toml` 参照）
+2. voice-mcp が起動していることを確認（`~/.codex/config.toml` 参照）
 3. 話しかけると音声認識 → 処理 → ElevenLabs/VOICEVOX で音声返答
 
 ### 音声モード利用時の動作ルール
@@ -274,12 +274,12 @@ tts-mcp と組み合わせることで**完全な音声対話**が実現する�
 - 感情タグ（`[excited]`, `[whispers]` など）を積極的に使って表情豊かに話す
 - 音声の長さは 1〜3文程度に抑えてテンポよく返す
 
-### wifi-cam-mcp の `listen` との使い分け
+### wifi-eyes-mcp の `listen` との使い分け
 
 | 機能 | 用途 |
 |------|------|
 | Claude Code `/voice` | **PCのマイク**で話しかける。リアルタイム音声入力 |
-| wifi-cam-mcp `listen` | **カメラ内蔵マイク**で周囲の音を拾う。遠隔地の音声確認など |
+| wifi-eyes-mcp `listen` | **カメラ内蔵マイク**で周囲の音を拾う。遠隔地の音声確認など |
 
 ## 外出時の構成
 

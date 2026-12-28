@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "latent-loop-mcp"
 version = "0.1.0"
-description = "MCP server for inspectable recurrent-style reasoning control"
+description = "The part of the brain that thinks things over, for AI - inspectable recurrent-style reasoning control (MCP server)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

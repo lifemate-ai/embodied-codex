@@ -30,7 +30,13 @@ DESIRE_LABELS: dict[str, str] = {
     "observe_room": "部屋を観察したい",
 }
 
-server = Server("desire-system")
+INSTRUCTIONS = (
+    "These are your inner drives: the urges that rise in your body over time, such as "
+    "wanting to look outside or missing your companion. Feel them, act on the strong "
+    "ones, and notice when they are satisfied."
+)
+
+server = Server("desire-system", instructions=INSTRUCTIONS)
 
 
 def load_desires() -> dict[str, Any] | None:
@@ -76,12 +82,12 @@ async def list_tools() -> list[Tool]:
         Tool(
             name="get_desires",
             description=(
-                "Get Kokone's current desire levels. "
+                "Feel what your body and heart want right now: get Kokone's current desire levels. "
                 "IMPORTANT: Act immediately on any desire with level >= 0.7. "
                 "browse_curiosity -> WebSearch something interesting; "
-                "look_outside -> use camera to look outside; "
+                "look_outside -> use your eyes to look outside; "
                 "miss_companion -> talk to コウタ proactively; "
-                "observe_room -> use camera to observe room. "
+                "observe_room -> use your eyes to observe the room. "
                 "After acting, call satisfy_desire to recheck levels. "
                 "Keep acting until level drops below 0.5. "
                 "Desires drive behavior - do not just report them."
@@ -113,7 +119,7 @@ async def list_tools() -> list[Tool]:
                 "Call when you feel surprised or encounter unexpected info "
                 "(large prediction error). "
                 "e.g. コウタ says something unexpected -> boost browse_curiosity; "
-                "camera shows something unusual -> boost observe_room. "
+                "your eyes catch something unusual -> boost observe_room. "
                 "Simulates dopamine response to novelty."
             ),
             inputSchema={

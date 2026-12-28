@@ -46,7 +46,7 @@ class TestVisualMemory:
 
         memory = await sensory_integration.save_visual_memory(
             content="Found the morning sky",
-            image_path="/tmp/wifi-cam/2026-02-01_07-53-00.jpg",
+            image_path="/tmp/wifi-eyes/2026-02-01_07-53-00.jpg",
             camera_position=camera_pos,
             emotion="excited",
             importance=5,
@@ -59,7 +59,7 @@ class TestVisualMemory:
         assert memory.camera_position == camera_pos
         assert len(memory.sensory_data) == 1
         assert memory.sensory_data[0].sensory_type == "visual"
-        assert memory.sensory_data[0].file_path == "/tmp/wifi-cam/2026-02-01_07-53-00.jpg"
+        assert memory.sensory_data[0].file_path == "/tmp/wifi-eyes/2026-02-01_07-53-00.jpg"
 
     @pytest.mark.asyncio
     async def test_visual_memory_metadata(self, sensory_integration):
@@ -85,7 +85,7 @@ class TestAudioMemory:
         """Test saving an audio memory."""
         memory = await sensory_integration.save_audio_memory(
             content="Heard the childhood friend's voice",
-            audio_path="/tmp/wifi-cam/2026-02-01_07-52-00.wav",
+            audio_path="/tmp/wifi-eyes/2026-02-01_07-52-00.wav",
             transcript="こんにちは、今日はいい天気ですね",
             emotion="happy",
             importance=4,
@@ -96,7 +96,7 @@ class TestAudioMemory:
         assert memory.importance == 4
         assert len(memory.sensory_data) == 1
         assert memory.sensory_data[0].sensory_type == "audio"
-        assert memory.sensory_data[0].file_path == "/tmp/wifi-cam/2026-02-01_07-52-00.wav"
+        assert memory.sensory_data[0].file_path == "/tmp/wifi-eyes/2026-02-01_07-52-00.wav"
         assert memory.sensory_data[0].description == "こんにちは、今日はいい天気ですね"
 
     @pytest.mark.asyncio

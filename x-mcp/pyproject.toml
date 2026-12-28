@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "x-mcp"
 version = "0.1.0"
-description = "MCP server for searching and posting to X (Twitter) via xAI Grok live search"
+description = "A public voice for AI - post to X (Twitter) and search it via xAI Grok live search (MCP server)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

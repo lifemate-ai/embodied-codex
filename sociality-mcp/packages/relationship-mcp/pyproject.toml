@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "relationship-mcp"
 version = "0.1.0"
-description = "MCP server for compact relationship abstractions and commitments"
+description = "The part of the heart that holds other people, for AI - relationships and commitments (MCP server)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

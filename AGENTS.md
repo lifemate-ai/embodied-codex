@@ -3,22 +3,22 @@
 ## Overview
 This repository contains MCP servers and support scripts that give Codex CLI a lightweight
 physical body: eyes, neck, ears, voice, long-term memory, room actuators, and optional
-mobility. Each server is an independent package with its own `pyproject.toml` and can be
+legs. Each server is an independent package with its own `pyproject.toml` and can be
 run on its own.
 
 ## Project Structure & Module Organization
-- `usb-webcam-mcp/`: USB webcam capture (`src/usb_webcam_mcp/`).
-- `ip-webcam-mcp/`: Android IP Webcam integration (`src/ip_webcam_mcp/`).
-- `wifi-cam-mcp/`: Wi-Fi PTZ camera control and listening (`src/wifi_cam_mcp/`).
-- `tts-mcp/`: Unified text-to-speech (`src/tts_mcp/`).
-- `memory-mcp/`: Long-term, visual, and episodic memory (`src/memory_mcp/`).
+- `usb-eyes-mcp/`: Eyes: USB webcam (`src/usb_eyes_mcp/`).
+- `ip-webcam-mcp/`: Eyes: Android IP Webcam (`src/ip_webcam_mcp/`).
+- `wifi-eyes-mcp/`: Eyes, neck, and ears: Wi-Fi PTZ camera and listening (`src/wifi_eyes_mcp/`).
+- `voice-mcp/`: Voice: unified text-to-speech (`src/voice_mcp/`).
+- `memory-mcp/`: Brain: long-term, visual, and episodic memory (`src/memory_mcp/`).
 - `sociality-mcp/`: Unified social cognition facade (`src/sociality_mcp/`).
 - `x-mcp/`: X integration for mentions, posting, and live topic search (`src/x_mcp/`).
 - `latent-loop-mcp/`: Recurrent-style reasoning control (`src/latent_loop_mcp/`).
 - `recursive-context-mcp/`: RLM-style large-context inspection and sub-query packetization (`src/recursive_context_mcp/`).
-- `system-temperature-mcp/`: System temperature sensing (`src/system_temperature_mcp/`).
-- `mobility-mcp/`: Tuya-compatible robot vacuum control (`src/mobility_mcp/`).
-- `room-actuator-mcp/`: Room lights and air conditioner control (`src/room_actuator_mcp/`).
+- `system-temperature-mcp/`: Body temperature sensing (`src/system_temperature_mcp/`).
+- `legs-mcp/`: Legs: Tuya-compatible robot vacuum (`src/legs_mcp/`).
+- `room-actuator-mcp/`: Hands and thermoregulation: room lights and air conditioner (`src/room_actuator_mcp/`).
 - `desire-system/`: Drive scheduling and internal desire updates.
 - `hearing/`: Event-driven hearing pipeline experiments.
 - `.codex/`, `.claude/`: Local assistant hooks and example settings.
@@ -30,7 +30,7 @@ Run commands from the relevant subproject directory.
 
 - `uv sync`: Install runtime dependencies.
 - `uv sync --extra dev`: Install development dependencies when the project defines them.
-- `uv run <server-name>`: Start a server, for example `uv run wifi-cam-mcp`.
+- `uv run <server-name>`: Start a server, for example `uv run wifi-eyes-mcp`.
 - `uv run pytest -v`: Run tests for that subproject.
 - `uv run ruff check .`: Run Ruff where configured.
 
@@ -39,6 +39,8 @@ Run commands from the relevant subproject directory.
 - Use 4-space indentation and `snake_case` for Python modules.
 - Keep tests under each package's `tests/` directory and name them `test_*.py`.
 - Prefer asyncio for new concurrent code.
+- Name MCP servers after the body part they give, and describe the server (`instructions`) and its
+  tools as the agent's own body, while naming the real device behind it.
 - Keep environment-specific values in `.env` or external config, never in source.
 
 ## Testing Guidelines
@@ -49,7 +51,7 @@ Run commands from the relevant subproject directory.
 ## Configuration, Hardware, and WSL2 Notes
 - `.env` files are local-only. Commit only `*.example` templates.
 - Tapo cameras require a local camera account, not only a TP-Link cloud account.
-- `tts-mcp` may need `mpv` or `ffplay` for local playback.
+- `voice-mcp` may need `mpv` or `ffplay` for local playback.
 - WSL2 needs `usbipd` for USB webcams, and system temperature sensing does not work there.
 - Continuity and autonomous scripts may read from `.env`, `schedule.conf`, `desires.conf`,
   and Codex/Claude hook settings when present.

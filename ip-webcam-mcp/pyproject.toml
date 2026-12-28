@@ -1,7 +1,7 @@
 [project]
 name = "ip-webcam-mcp"
 version = "0.1.0"
-description = "MCP server for Android IP Webcam app"
+description = "Eyes for AI - see through an Android phone running IP Webcam (MCP server)"
 requires-python = ">=3.10"
 dependencies = [
     "mcp>=1.0.0",

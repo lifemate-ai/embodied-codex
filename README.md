@@ -24,17 +24,17 @@ Traditional LLMs were passive — they could only see what was shown to them. Wi
 
 | MCP Server | Body Part | Function | Hardware |
 |------------|-----------|----------|----------|
-| [usb-webcam-mcp](./usb-webcam-mcp/) | Eyes | Capture images from USB camera | nuroum V11 etc. |
-| [ip-webcam-mcp](./ip-webcam-mcp/) | Eyes | Use Android smartphone as a camera (no dedicated hardware needed) | Android smartphone + [IP Webcam](https://play.google.com/store/apps/details?id=com.pas.webcam) app (free) |
-| [wifi-cam-mcp](./wifi-cam-mcp/) | Eyes, Neck, Ears | ONVIF PTZ camera control + speech recognition | TP-Link Tapo C210/C220 etc. |
-| [tts-mcp](./tts-mcp/) | Voice | Unified TTS (ElevenLabs + VOICEVOX) | ElevenLabs API / VOICEVOX + go2rtc |
+| [usb-eyes-mcp](./usb-eyes-mcp/) | Eyes | See through a USB camera | nuroum V11 etc. |
+| [ip-webcam-mcp](./ip-webcam-mcp/) | Eyes | See through an Android smartphone (no dedicated hardware needed) | Android smartphone + [IP Webcam](https://play.google.com/store/apps/details?id=com.pas.webcam) app (free) |
+| [wifi-eyes-mcp](./wifi-eyes-mcp/) | Eyes, Neck, Ears | See, look around, and listen through an ONVIF PTZ camera (with speech recognition) | TP-Link Tapo C210/C220 etc. |
+| [voice-mcp](./voice-mcp/) | Voice | Speak out loud (TTS: ElevenLabs + VOICEVOX) | ElevenLabs API / VOICEVOX + go2rtc |
 | [memory-mcp](./memory-mcp/) | Brain | Long-term, visual & episodic memory, ToM | SQLite + numpy + Pillow |
 | [sociality-mcp](./sociality-mcp/) | Social cognition | Social state, relationship modeling, joint attention, boundaries, self narrative | Shared SQLite social DB |
 | [x-mcp](./x-mcp/) | Public voice | Read and post on X for a public-facing embodied agent | X API credentials |
 | [latent-loop-mcp](./latent-loop-mcp/) | Latent cognition | Recurrent-style reasoning state, adaptive halting, fact composition | SQLite |
 | [recursive-context-mcp](./recursive-context-mcp/) | Context workspace | RLM-style large-context inspection, slicing, and sub-query packetization | Local files + SQLite |
-| [system-temperature-mcp](./system-temperature-mcp/) | Body temperature | System temperature monitoring | Linux sensors / LibreHardwareMonitor on Windows |
-| [mobility-mcp](./mobility-mcp/) | Legs | Use a robot vacuum as legs (Tuya control) | Tuya-compatible robot vacuums e.g. VersLife L6 (~$80) |
+| [system-temperature-mcp](./system-temperature-mcp/) | Body temperature | Feel how warm the computer it runs on is | Linux sensors / LibreHardwareMonitor on Windows |
+| [legs-mcp](./legs-mcp/) | Legs | Walk around the room on a robot vacuum (Tuya control) | Tuya-compatible robot vacuums e.g. VersLife L6 (~$80) |
 | [room-actuator-mcp](./room-actuator-mcp/) | Hands, Thermoregulation | Control room lights and air conditioners via Home Assistant or Nature Remo | Home Assistant / Nature Remo |
 
 ## Architecture
@@ -99,10 +99,10 @@ uv sync
 Configure Codex using the project-local `.codex/config.toml` as described in
 [Codex CLI Configuration](#3-codex-cli-configuration).
 
-#### usb-webcam-mcp (USB Camera)
+#### usb-eyes-mcp (Eyes: USB Camera)
 
 ```bash
-cd usb-webcam-mcp
+cd usb-eyes-mcp
 uv sync
 ```
 
@@ -114,14 +114,14 @@ usbipd bind --busid <BUSID>
 usbipd attach --wsl --busid <BUSID>
 ```
 
-#### wifi-cam-mcp (Wi-Fi Camera)
+#### wifi-eyes-mcp (Eyes, Neck, Ears: Wi-Fi Camera)
 
 For outside, indoor, bedside, or additional cameras, keep one MCP registration and
 create a dedicated inventory from [`wifi-cameras.toml.example`](./wifi-cameras.toml.example).
-See the [multi-camera setup](./wifi-cam-mcp/README.md#複数の場所のカメラを使う).
+See the [multi-camera setup](./wifi-eyes-mcp/README.md#複数の場所のカメラを使う).
 
 ```bash
-cd wifi-cam-mcp
+cd wifi-eyes-mcp
 uv sync
 
 # Set environment variables
@@ -184,10 +184,10 @@ cd recursive-context-mcp
 uv sync
 ```
 
-#### tts-mcp (Voice)
+#### voice-mcp (Voice)
 
 ```bash
-cd tts-mcp
+cd voice-mcp
 uv sync
 
 # For ElevenLabs:
@@ -228,12 +228,12 @@ uv sync
 > enable *Options → Remote Web Server → Run*. Set `SYSTEM_TEMPERATURE_LHM_URL` if you do not use
 > the default `http://localhost:8085/data.json`.
 
-#### mobility-mcp (Legs)
+#### legs-mcp (Legs)
 
 Uses a Tuya-compatible robot vacuum as AI legs for room navigation.
 
 ```bash
-cd mobility-mcp
+cd legs-mcp
 uv sync
 
 cp .env.example .env
@@ -309,6 +309,29 @@ this project. See the official
 [configuration](https://learn.chatgpt.com/docs/config-file/config-basic) and
 [MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) documentation.
 
+#### Upgrading from the old server names
+
+Four servers were renamed after the body part they give:
+
+| Old | New | Section in `mcpBehavior.toml` |
+|-----|-----|-------------------------------|
+| `usb-webcam-mcp` | `usb-eyes-mcp` | none |
+| `wifi-cam-mcp` | `wifi-eyes-mcp` | `[wifi-cam]` → `[wifi-eyes]` |
+| `tts-mcp` | `voice-mcp` | `[tts]` → `[voice]` |
+| `mobility-mcp` | `legs-mcp` | `[mobility]` → `[legs]` |
+
+The old names no longer work. In an existing checkout:
+
+1. Move each `.env` from the old directory to the new one (Git does not move ignored files),
+   then run `uv sync` in the new directory. The old directory can then be deleted.
+2. In `.codex/config.toml`, replace the old directory and command names in `args`, and rename the
+   sections to `usb-eyes`, `wifi-eyes`, `voice` (formerly `elevenlabs-t2s`), and `legs`.
+   Update any tool names in your own prompts, such as `mcp__wifi-cam__see` → `mcp__wifi-eyes__see`.
+3. The default capture and audio folders in the OS temp directory are now named `wifi-eyes-mcp`
+   and `voice-mcp`.
+
+Tool names, environment variables, and `wifi-cameras.toml` are unchanged.
+
 ## Usage
 
 Once Codex CLI is configured with these MCP servers, you can control the camera with natural language:
@@ -351,31 +374,31 @@ See each server's README or `list_tools` for full parameter details.
 |------|-------------|
 | `see` | Capture snapshot from Android IP Webcam app |
 
-### usb-webcam-mcp
+### usb-eyes-mcp
 
 | Tool | Description |
 |------|-------------|
-| `list_cameras` | List connected cameras |
-| `see` | Capture an image |
+| `list_cameras` | List the eyes it has (connected cameras) |
+| `see` | See what is in front of it |
 
-### wifi-cam-mcp
+### wifi-eyes-mcp
 
 | Tool | Description |
 |------|-------------|
-| `see` | Capture an image |
-| `look_left` / `look_right` | Pan left/right |
-| `look_up` / `look_down` | Tilt up/down |
-| `look_around` | Scan 4 directions |
-| `listen` | Record audio + Whisper transcription |
+| `see` | See what is in front of it |
+| `look_left` / `look_right` | Turn the neck left/right (pan) |
+| `look_up` / `look_down` | Tilt the neck up/down (tilt) |
+| `look_around` | Look around in 4 directions |
+| `listen` | Listen with the ears (recording + Whisper transcription) |
 | `camera_info` / `camera_presets` / `camera_go_to_preset` | Device info & presets |
 
-See `wifi-cam-mcp/README.md` for stereo vision / right eye tools.
+See `wifi-eyes-mcp/README.md` for stereo vision / right eye tools.
 
-### tts-mcp
+### voice-mcp
 
 | Tool | Description |
 |------|-------------|
-| `say` | Text-to-speech (engine: elevenlabs/voicevox, Audio Tags e.g. `[excited]`, speaker: camera/local/both) |
+| `say` | Say something out loud (engine: elevenlabs/voicevox, Audio Tags e.g. `[excited]`, speaker: camera/local/both) |
 
 ### memory-mcp
 
@@ -447,12 +470,12 @@ See `wifi-cam-mcp/README.md` for stereo vision / right eye tools.
 | `get_system_temperature` | Get system temperature |
 | `get_current_time` | Get current time |
 
-### mobility-mcp
+### legs-mcp
 
 | Tool | Description |
 |------|-------------|
-| `move_forward` | Move forward (optional duration in seconds for auto-stop) |
-| `move_backward` | Move backward |
+| `move_forward` | Walk forward (optional duration in seconds for auto-stop) |
+| `move_backward` | Step backward |
 | `turn_left` | Turn left |
 | `turn_right` | Turn right |
 | `stop_moving` | Stop immediately |
@@ -509,8 +532,8 @@ The RTSP video stream reaches your home machine through VPN, so Codex CLI can op
 Codex CLI does not currently have a built-in `/voice` mode equivalent. The current Codex-first
 setup is:
 
-- use `wifi-cam-mcp listen` to hear the remote environment,
-- use `tts-mcp say` to speak back through local speakers or the camera speaker,
+- use `wifi-eyes-mcp listen` to hear the remote environment,
+- use `voice-mcp say` to speak back through local speakers or the camera speaker,
 - and drive the interaction from a terminal session running Codex CLI.
 
 ## Prompt-time Interoception Hook (Experimental)

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "joint-attention-mcp"
 version = "0.1.0"
-description = "MCP server for scene grounding and joint attention"
+description = "Following another's gaze for AI - scene grounding and joint attention (MCP server)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
