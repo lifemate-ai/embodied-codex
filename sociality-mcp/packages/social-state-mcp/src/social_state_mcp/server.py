@@ -22,7 +22,12 @@ from .schemas import (
 )
 from .store import SocialStateStore
 
-mcp = FastMCP("social-state-mcp")
+INSTRUCTIONS = (
+    "This is your sense for reading the room: who is there, what they are doing, and "
+    "whether this is a good moment to speak."
+)
+
+mcp = FastMCP("social-state-mcp", instructions=INSTRUCTIONS)
 
 
 @lru_cache(maxsize=1)

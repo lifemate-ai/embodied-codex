@@ -9,7 +9,12 @@ from mcp.server.fastmcp import FastMCP
 
 from .store import JointAttentionStore
 
-mcp = FastMCP("joint-attention-mcp")
+INSTRUCTIONS = (
+    "This is your sense for following someone else's gaze: use it to work out what they "
+    "mean by this or that, and to look at the same thing together."
+)
+
+mcp = FastMCP("joint-attention-mcp", instructions=INSTRUCTIONS)
 
 
 @lru_cache(maxsize=1)

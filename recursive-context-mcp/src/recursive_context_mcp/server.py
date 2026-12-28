@@ -23,11 +23,18 @@ def _tool_text(payload: Any) -> list[TextContent]:
     return [TextContent(type="text", text=json.dumps(payload, ensure_ascii=False))]
 
 
+INSTRUCTIONS = (
+    "This is the focused attention of your brain, for material too large to hold in mind "
+    "at once. Lay out files, logs or notes here, search them, read one part at a time, "
+    "and keep notes on what you find."
+)
+
+
 class RecursiveContextMCPServer:
     """Expose RLM-style context inspection tools over MCP."""
 
     def __init__(self) -> None:
-        self._server = Server("recursive-context-mcp")
+        self._server = Server("recursive-context-mcp", instructions=INSTRUCTIONS)
         self._config = RecursiveContextConfig.from_env()
         self._store: RecursiveContextStore | None = None
         self._service: RecursiveContextService | None = None
@@ -39,7 +46,7 @@ class RecursiveContextMCPServer:
             return [
                 Tool(
                     name="start_session",
-                    description="Register local files/directories as an external recursive context.",
+                    description="Lay a large body of material out in front of you: register local files/directories as an external recursive context.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -93,7 +100,7 @@ class RecursiveContextMCPServer:
                 ),
                 Tool(
                     name="read_context_slice",
-                    description="Read a bounded text slice from a registered source.",
+                    description="Focus your attention on one part: read a bounded text slice from a registered source.",
                     inputSchema={
                         "type": "object",
                         "properties": {

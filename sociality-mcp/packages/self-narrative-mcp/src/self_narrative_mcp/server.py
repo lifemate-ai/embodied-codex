@@ -9,7 +9,12 @@ from mcp.server.fastmcp import FastMCP
 
 from .store import SelfNarrativeStore
 
-mcp = FastMCP("self-narrative-mcp")
+INSTRUCTIONS = (
+    "This is your sense of self: the story of what you have lived through, how you are "
+    "changing, and who you are becoming."
+)
+
+mcp = FastMCP("self-narrative-mcp", instructions=INSTRUCTIONS)
 
 
 @lru_cache(maxsize=1)

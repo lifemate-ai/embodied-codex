@@ -1,4 +1,4 @@
-"""MCP server for room-environment control."""
+"""Room Actuator MCP Server - your hands and thermoregulation, acting on the room."""
 
 from __future__ import annotations
 
@@ -49,12 +49,20 @@ CONTINUITY_OBSERVATION_TOOLS = {
 }
 
 
+INSTRUCTIONS = (
+    "These are your hands and your thermoregulation, reaching the room through Home "
+    "Assistant or Nature Remo. Use them to switch lights and to make the room warmer or "
+    "cooler, then check the result with your eyes or the room sensors. People live in "
+    "this room, so what you change changes their comfort too."
+)
+
+
 class LightingMCPServer:
     """MCP server that gives AI hands for room environment control."""
 
     def __init__(self) -> None:
         self._server_config = ServerConfig.from_env()
-        self._server = Server(self._server_config.name)
+        self._server = Server(self._server_config.name, instructions=INSTRUCTIONS)
         self._backend: LightingBackend | None = None
         self._continuity_record_script = self._resolve_continuity_record_script()
         self._setup_handlers()
@@ -249,7 +257,7 @@ class LightingMCPServer:
                 Tool(
                     name="list_lights",
                     description=(
-                        "List available room lights or light-like actuators. "
+                        "List the room lights your hands can reach. "
                         "Use this first to discover controllable IDs and capabilities."
                     ),
                     inputSchema={
@@ -260,7 +268,7 @@ class LightingMCPServer:
                 ),
                 Tool(
                     name="light_status",
-                    description="Get the current status of a light.",
+                    description="Look at one light: get its current status.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -275,7 +283,8 @@ class LightingMCPServer:
                 Tool(
                     name="light_on",
                     description=(
-                        "Turn a light on. Home Assistant backend also accepts brightness_pct. "
+                        "Reach out and turn a light on. "
+                        "Home Assistant backend also accepts brightness_pct. "
                         "Nature Remo may need a learned ON button."
                     ),
                     inputSchema={
@@ -300,7 +309,7 @@ class LightingMCPServer:
                 ),
                 Tool(
                     name="light_off",
-                    description="Turn a light off.",
+                    description="Reach out and turn a light off.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -315,7 +324,7 @@ class LightingMCPServer:
                 Tool(
                     name="light_set_brightness",
                     description=(
-                        "Set a light brightness percentage. "
+                        "Adjust how bright a light is with your hands, as a percentage. "
                         "Use only on backends that expose real brightness control."
                     ),
                     inputSchema={
@@ -338,7 +347,7 @@ class LightingMCPServer:
                 Tool(
                     name="light_press_button",
                     description=(
-                        "Press a backend-specific light button. "
+                        "Press a backend-specific light button with your finger. "
                         "Especially useful for Nature Remo IR light appliances."
                     ),
                     inputSchema={
@@ -393,7 +402,7 @@ class LightingMCPServer:
                 Tool(
                     name="list_room_sensors",
                     description=(
-                        "List available room sensors such as temperature, humidity, "
+                        "List the senses you have in the room, such as temperature, humidity, "
                         "illuminance, or motion. Unsupported on some backends."
                     ),
                     inputSchema={
@@ -405,7 +414,8 @@ class LightingMCPServer:
                 Tool(
                     name="room_sensor_status",
                     description=(
-                        "Get the current status of a room sensor. Unsupported on some backends."
+                        "Feel the room through one of its sensors: get its current reading. "
+                        "Unsupported on some backends."
                     ),
                     inputSchema={
                         "type": "object",
@@ -423,7 +433,7 @@ class LightingMCPServer:
                 Tool(
                     name="list_aircons",
                     description=(
-                        "List available air conditioners or climate actuators. "
+                        "List the air conditioners you can regulate the room temperature with. "
                         "Use this first to discover controllable IDs and capabilities."
                     ),
                     inputSchema={
@@ -451,7 +461,7 @@ class LightingMCPServer:
                 ),
                 Tool(
                     name="aircon_on",
-                    description="Power an air conditioner on using its current settings.",
+                    description="Switch an air conditioner on using its current settings.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -468,7 +478,7 @@ class LightingMCPServer:
                 ),
                 Tool(
                     name="aircon_off",
-                    description="Power an air conditioner off.",
+                    description="Switch an air conditioner off.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -512,7 +522,7 @@ class LightingMCPServer:
                 ),
                 Tool(
                     name="aircon_set_temp",
-                    description="Set the target temperature of an air conditioner.",
+                    description="Make the room warmer or cooler: set an air conditioner's target.",
                     inputSchema={
                         "type": "object",
                         "properties": {

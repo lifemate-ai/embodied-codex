@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "sociality-mcp"
 version = "0.1.0"
-description = "Unified MCP facade for Kokone's social middle layer"
+description = "The social sense of AI - Kokone's social middle layer in one MCP server"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "wifi-eyes": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/path/to/wifi-eyes-mcp",
+        "run",
+        "wifi-eyes-mcp"
+      ],
+      "env": {
+        "TAPO_CAMERA_HOST": "192.168.x.x",
+        "TAPO_USERNAME": "your_username",
+        "TAPO_PASSWORD": "your_password"
+      }
+    }
+  }
+}

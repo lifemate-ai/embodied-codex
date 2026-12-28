@@ -9,7 +9,12 @@ from mcp.server.fastmcp import FastMCP
 
 from .store import RelationshipStore
 
-mcp = FastMCP("relationship-mcp")
+INSTRUCTIONS = (
+    "This is the part of your heart that holds other people: who they are to you, what "
+    "you promised them, and what is still open between you."
+)
+
+mcp = FastMCP("relationship-mcp", instructions=INSTRUCTIONS)
 
 
 @lru_cache(maxsize=1)

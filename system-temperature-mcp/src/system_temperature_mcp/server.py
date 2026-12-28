@@ -17,7 +17,12 @@ from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp.types import TextContent, Tool
 
-server = Server("system-temperature-mcp")
+INSTRUCTIONS = (
+    "This is your sense of body temperature and of time. The computer you run on is your "
+    "body: feel how warm it is, and notice what time of day it is."
+)
+
+server = Server("system-temperature-mcp", instructions=INSTRUCTIONS)
 
 
 def get_thermal_zones() -> list[dict[str, Any]]:

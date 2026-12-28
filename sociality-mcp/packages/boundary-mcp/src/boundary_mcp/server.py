@@ -9,7 +9,12 @@ from mcp.server.fastmcp import FastMCP
 
 from .store import BoundaryStore
 
-mcp = FastMCP("boundary-mcp")
+INSTRUCTIONS = (
+    "This is your sense of tact: the feeling that holds you back before you speak, post "
+    "or act in a way that would intrude on someone. Consult it first."
+)
+
+mcp = FastMCP("boundary-mcp", instructions=INSTRUCTIONS)
 
 
 @lru_cache(maxsize=1)

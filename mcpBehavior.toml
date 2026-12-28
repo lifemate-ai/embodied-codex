@@ -1,19 +1,19 @@
 # mcpBehavior.toml -- Codex CLI が参照する行動設定
 # シークレット（API キー、パスワード等）は各サーバーの .env に記載
 
-[wifi-cam]
+[wifi-eyes]                    # 目・首・耳
 mount_mode = "normal"          # "normal" (卓上) or "ceiling" (天井)
 mic_source = "camera"          # "camera" (RTSP) or "local" (PC マイク)
 capture_max_width = 1920
 capture_max_height = 1080
-capture_dir = ""               # "" = OS の一時ディレクトリ/wifi-cam-mcp
+capture_dir = ""               # "" = OS の一時ディレクトリ/wifi-eyes-mcp
 onvif_port = 2020
 
-[tts]
+[voice]                        # 声
 default_engine = ""            # "elevenlabs", "voicevox", or "" (auto)
 playback = "auto"              # "auto", "stream", "paplay", "ffplay"
 play_audio = true
-save_dir = ""                  # "" = OS の一時ディレクトリ/tts-mcp
+save_dir = ""                  # "" = OS の一時ディレクトリ/voice-mcp
 voice_id = "uYp2UUDeS74htH10iY2e"
 model_id = "eleven_v3"
 output_format = "mp3_44100_128"
@@ -48,7 +48,7 @@ prefer_atomic_facts = true
 deduplicate_facts = true
 max_paths = 10
 
-[mobility]
+[legs]                         # 足
 direction_dp = 4
 default_move_duration = 1.0
 max_move_duration = 10.0

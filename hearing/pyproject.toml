@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "hearing"
 version = "0.1.0"
-description = "Always-on listening library for embodied-codex - continuous audio capture and transcription"
+description = "Ears for AI - always-on listening with continuous audio capture and transcription (MCP server)"
 requires-python = ">=3.10"
 dependencies = [
     "faster-whisper>=1.0.0",

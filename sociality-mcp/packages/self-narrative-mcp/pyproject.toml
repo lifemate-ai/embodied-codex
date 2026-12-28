@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "self-narrative-mcp"
 version = "0.1.0"
-description = "MCP server for compact autobiographical summaries and arcs"
+description = "A sense of self for AI - autobiographical summaries and arcs (MCP server)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

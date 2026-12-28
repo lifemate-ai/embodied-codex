@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "memory-mcp"
 version = "0.1.0"
-description = "MCP server for AI long-term memory - Let AI remember across sessions!"
+description = "A brain that remembers for AI - long-term memory across sessions (MCP server)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

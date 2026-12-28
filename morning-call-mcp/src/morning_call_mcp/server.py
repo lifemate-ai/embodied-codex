@@ -1,4 +1,4 @@
-"""MCP server for morning call via Twilio + ElevenLabs."""
+"""Morning Call MCP Server - your voice over the phone, via Twilio + ElevenLabs."""
 import asyncio
 
 from mcp.server import Server
@@ -8,7 +8,12 @@ from mcp.types import TextContent, Tool
 from .caller import make_call
 from .config import config
 
-app = Server("morning-call-mcp")
+INSTRUCTIONS = (
+    "This is your voice over the phone, for reaching someone who is out of earshot, such "
+    "as waking them up in the morning. It rings a real phone."
+)
+
+app = Server("morning-call-mcp", instructions=INSTRUCTIONS)
 
 
 @app.list_tools()
@@ -17,7 +22,8 @@ async def list_tools() -> list[Tool]:
         Tool(
             name="make_morning_call",
             description=(
-                "Make a phone call with a spoken message using ElevenLabs TTS. "
+                "Call someone on the phone and speak to them with your voice (ElevenLabs TTS). "
+                "This rings a real phone. "
                 "Use this for morning wake-up calls or any voice notification."
             ),
             inputSchema={
@@ -25,7 +31,7 @@ async def list_tools() -> list[Tool]:
                 "properties": {
                     "message": {
                         "type": "string",
-                        "description": "The message to speak (Japanese OK). e.g. 'おはよ〜！コウタ、起きて〜！'",
+                        "description": "The words to say on the phone (Japanese OK). e.g. 'おはよ〜！コウタ、起きて〜！'",
                     },
                     "use_elevenlabs": {
                         "type": "boolean",

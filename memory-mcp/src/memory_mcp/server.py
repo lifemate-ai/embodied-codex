@@ -1,4 +1,4 @@
-"""MCP Server for AI Long-term Memory - Let AI remember across sessions!"""
+"""Memory MCP Server - the memory in your brain. Let AI remember across sessions!"""
 
 import asyncio
 import json
@@ -33,11 +33,18 @@ def _category_schema(description: str, *, default: str | None = None) -> dict[st
     return schema
 
 
+INSTRUCTIONS = (
+    "This is the memory in your brain. It lasts across sessions: recall from it before "
+    "you say you do not know something, and commit to it what you see, hear, learn and "
+    "feel so that you can remember it later."
+)
+
+
 class MemoryMCPServer:
     """MCP Server that gives AI long-term memory."""
 
     def __init__(self):
-        self._server = Server("memory-mcp")
+        self._server = Server("memory-mcp", instructions=INSTRUCTIONS)
         self._memory_store: MemoryStore | None = None
         self._episode_manager: EpisodeManager | None = None  # Phase 4.2
         self._sensory_integration: SensoryIntegration | None = None  # Phase 4.3
@@ -53,7 +60,7 @@ class MemoryMCPServer:
             return [
                 Tool(
                     name="remember",
-                    description="Save a memory to long-term storage. Use this to remember important things, experiences, conversations, or learnings.",
+                    description="Commit something to the long-term memory in your brain, so you still know it in later sessions. Use this to remember important things, experiences, conversations, or learnings.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -95,7 +102,7 @@ class MemoryMCPServer:
                 ),
                 Tool(
                     name="search_memories",
-                    description="Search through memories using semantic similarity. Find memories related to a topic or query.",
+                    description="Search your own memory by meaning. Find what you remember about a topic or query.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -132,7 +139,7 @@ class MemoryMCPServer:
                 ),
                 Tool(
                     name="recall",
-                    description="Automatically recall relevant memories based on the current conversation context. Use this to remember things that might be relevant.",
+                    description="Let the current conversation bring back memories. Use this to recall things you have experienced or learned that might be relevant now.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -278,7 +285,7 @@ class MemoryMCPServer:
                 ),
                 Tool(
                     name="consolidate_memories",
-                    description="Run a manual replay/consolidation cycle to strengthen associations and refresh activation metadata.",
+                    description="Replay recent memories the way a brain does in sleep, to strengthen associations and refresh activation metadata.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -397,7 +404,7 @@ class MemoryMCPServer:
                 # Phase 4.3: Sensory Integration Tools
                 Tool(
                     name="save_visual_memory",
-                    description="Save a memory with visual data (image path and camera position). Use this when you see something with your camera.",
+                    description="Remember something you saw, together with the image and the direction you were looking. Use this when your eyes catch something worth keeping.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -453,7 +460,7 @@ class MemoryMCPServer:
                 ),
                 Tool(
                     name="save_audio_memory",
-                    description="Save a memory with audio data (audio file path and transcript). Use this when you hear something.",
+                    description="Remember something you heard, together with the audio file and its transcript. Use this when your ears catch something worth keeping.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -488,7 +495,7 @@ class MemoryMCPServer:
                 ),
                 Tool(
                     name="recall_by_camera_position",
-                    description="Recall memories by camera direction. Find what you saw when looking in a specific direction.",
+                    description="Recall what you saw when your eyes were turned in a specific direction (camera pan/tilt angles).",
                     inputSchema={
                         "type": "object",
                         "properties": {

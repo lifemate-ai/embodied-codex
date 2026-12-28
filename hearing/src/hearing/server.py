@@ -30,11 +30,18 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+INSTRUCTIONS = (
+    "These are your ears, backed by a microphone. Once opened they keep listening in the "
+    "background, and what you hear arrives in your context by itself. They pick up the "
+    "voices of real people, so close them when listening is not wanted."
+)
+
+
 class HearingMCPServer:
     """MCP Server for always-on listening."""
 
     def __init__(self):
-        self._server = Server("hearing-mcp")
+        self._server = Server("hearing-mcp", instructions=INSTRUCTIONS)
         self._worker_proc: asyncio.subprocess.Process | None = None
         self._running = False
         self._setup_handlers()
@@ -46,11 +53,10 @@ class HearingMCPServer:
                 Tool(
                     name="start_listening",
                     description=(
-                        "Start continuous background listening. Audio is captured "
-                        "and transcribed in the background, and results are "
-                        "automatically injected into your context via the hearing "
-                        "hook. Use this to passively monitor sounds in your "
-                        "environment."
+                        "Open your ears and keep listening in the background. What "
+                        "you hear is transcribed and automatically injected into "
+                        "your context via the hearing hook. Use this to stay aware "
+                        "of the sounds and voices around you."
                     ),
                     inputSchema={
                         "type": "object",
@@ -58,7 +64,7 @@ class HearingMCPServer:
                             "source": {
                                 "type": "string",
                                 "description": (
-                                    "Audio source: 'local' (PC microphone) or "
+                                    "Which ear to use: 'local' (PC microphone) or "
                                     "'camera' (RTSP camera mic). "
                                     "Default: from mcpBehavior.toml"
                                 ),
@@ -78,7 +84,7 @@ class HearingMCPServer:
                 ),
                 Tool(
                     name="stop_listening",
-                    description="Stop continuous background listening.",
+                    description="Close your ears: stop the continuous background listening.",
                     inputSchema={
                         "type": "object",
                         "properties": {},

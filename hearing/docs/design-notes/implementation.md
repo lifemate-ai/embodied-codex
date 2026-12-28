@@ -164,7 +164,7 @@ def _is_duplicate(self, text: str) -> bool:
 
 TTS 再生中のチャンクをスキップ。RTSP ソース使用時のみ必要（WebRTC は `echoCancellation` で不要）。
 
-**TTS 側**（tts-mcp の `say` 実行前後）:
+**TTS 側**（voice-mcp の `say` 実行前後）:
 ```python
 SELF_SPEAKING_FILE = "/tmp/hearing_self_speaking.json"
 

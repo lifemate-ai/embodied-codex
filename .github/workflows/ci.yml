@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        package: [memory-mcp, tts-mcp, wifi-cam-mcp, room-actuator-mcp]
+        package: [memory-mcp, voice-mcp, wifi-eyes-mcp, room-actuator-mcp]
     runs-on: ${{ matrix.os }}
     defaults:
       run:

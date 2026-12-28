@@ -194,7 +194,7 @@ class VisionSense(Sense):
             Tool(
                 name="see",
                 description=(
-                    "See what's in front of you right now. "
+                    "See what's in front of you right now with your eyes. "
                     "Returns the current view as an image."
                 ),
                 inputSchema={
@@ -202,7 +202,7 @@ class VisionSense(Sense):
                     "properties": {
                         "source": {
                             "type": "string",
-                            "description": "Camera source: 'auto' (default), 'usb', 'onvif', or 'skyway'",
+                            "description": "Which eye to use: 'auto' (default), 'usb', 'onvif', or 'skyway'",
                             "default": "auto",
                             "enum": ["auto", "usb", "onvif", "skyway"],
                         },
@@ -212,7 +212,7 @@ class VisionSense(Sense):
             ),
             Tool(
                 name="list_cameras",
-                description="List available camera devices.",
+                description="List the eyes you have (available camera devices).",
                 inputSchema={
                     "type": "object",
                     "properties": {},

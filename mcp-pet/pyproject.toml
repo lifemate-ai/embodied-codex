@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "mcp-pet"
 version = "0.1.0"
-description = "PErsonal Terminal - Unified MCP server that gives AI its senses"
+description = "PErsonal Terminal - the senses of AI (eyes and neck) in one MCP server"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

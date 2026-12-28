@@ -1,7 +1,7 @@
 [project]
 name = "system-temperature-mcp"
 version = "0.1.0"
-description = "MCP server for monitoring system temperature - your sense of body temperature"
+description = "Body temperature sense for AI - feel how warm the computer it runs on is (MCP server)"
 requires-python = ">=3.12"
 dependencies = [
     "mcp>=1.0.0",
