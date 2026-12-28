@@ -778,6 +778,12 @@ crontab -e
 */10 * * * * /path/to/embodied-codex/autonomous-action.sh
 ```
 
+On Windows, register it in Task Scheduler through Git Bash instead:
+
+```powershell
+schtasks /Create /SC MINUTE /MO 10 /TN embodied-codex-heartbeat /TR "\"C:\Program Files\Git\bin\bash.exe\" C:/dev/embodied-codex/autonomous-action.sh"
+```
+
 When continuity is healthy, the script still follows the usual time-of-day sampling.
 When continuity reports a rupture or wake request, the same script will run a normal
 reconciliation heartbeat even during a slot that would otherwise be skipped.

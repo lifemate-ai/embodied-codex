@@ -812,6 +812,12 @@ crontab -e
 */10 * * * * /path/to/embodied-codex/autonomous-action.sh
 ```
 
+Windows では、Git Bash 経由でタスクスケジューラに登録します:
+
+```powershell
+schtasks /Create /SC MINUTE /MO 10 /TN embodied-codex-heartbeat /TR "\"C:\Program Files\Git\bin\bash.exe\" C:/dev/embodied-codex/autonomous-action.sh"
+```
+
 continuity が安定しているときは、従来どおり時間帯と確率で間引かれます。
 rupture や wake request が立ったときだけ、その同じスクリプトが
 「今は起きて整合を取り直すべき」と判断して通常回を走らせます。
