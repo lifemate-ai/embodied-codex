@@ -1,5 +1,9 @@
+import { homedir, tmpdir } from "node:os";
+
 const SCRIPT_DIR = import.meta.dir;
-const HOME_DIR = Bun.env.HOME ?? "";
+export const HOME_DIR = Bun.env.HOME || homedir();
+// Mirrors SHARED_TEMP_DIR in .codex/hooks/body_state.py.
+export const SHARED_TEMP_DIR = process.platform === "win32" ? tmpdir() : "/tmp";
 
 export const DESIRE_STATE_CANDIDATE_PATHS = [
   Bun.env.CODEX_DESIRES_PATH,

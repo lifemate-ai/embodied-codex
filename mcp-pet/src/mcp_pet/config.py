@@ -3,7 +3,13 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+import tempfile
+from dataclasses import dataclass, field
+
+
+def default_capture_dir() -> str:
+    """Return the capture directory used when PET_CAPTURE_DIR is unset."""
+    return os.path.join(tempfile.gettempdir(), "mcp-pet")
 
 
 @dataclass(frozen=True)
@@ -90,7 +96,7 @@ class PETConfig:
 
     name: str = "mcp-pet"
     version: str = "0.1.0"
-    capture_dir: str = "/tmp/mcp-pet"
+    capture_dir: str = field(default_factory=default_capture_dir)
     vision: VisionConfig = VisionConfig()
     server: ServerConfig = ServerConfig()
 
@@ -99,7 +105,7 @@ class PETConfig:
         """Create from environment variables."""
         vision = VisionConfig.from_env()
         server = ServerConfig.from_env()
-        capture_dir = os.getenv("PET_CAPTURE_DIR", "/tmp/mcp-pet")
+        capture_dir = os.getenv("PET_CAPTURE_DIR", "").strip() or default_capture_dir()
 
         # Auto-configure: if server is enabled and no skyway path set,
         # point to our own frames directory

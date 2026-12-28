@@ -32,7 +32,7 @@
 | [x-mcp](./x-mcp/) | 公的な声 | 公開向け AI のための X 読み書き | X API credentials |
 | [latent-loop-mcp](./latent-loop-mcp/) | 潜在認知 | 反復的推論状態、adaptive halting、fact composition | SQLite |
 | [recursive-context-mcp](./recursive-context-mcp/) | 文脈ワークスペース | RLM 風の巨大文脈 inspection、slice 抽出、sub-query packet 化 | ローカルファイル + SQLite |
-| [system-temperature-mcp](./system-temperature-mcp/) | 体温感覚 | システム温度監視 | Linux sensors |
+| [system-temperature-mcp](./system-temperature-mcp/) | 体温感覚 | システム温度監視 | Linux sensors / Windows は LibreHardwareMonitor |
 | [mobility-mcp](./mobility-mcp/) | 足 | ロボット掃除機を足として使う（Tuya制御） | VersLife L6 等 Tuya 対応ロボット掃除機（約12,000円〜） |
 | [room-actuator-mcp](./room-actuator-mcp/) | 手・体温調節 | Home Assistant または Nature Remo 経由で部屋の照明とエアコンを制御 | Home Assistant / Nature Remo |
 
@@ -43,6 +43,18 @@
 </p>
 
 ## 必要なもの
+
+### 対応 OS
+
+| | Linux | macOS | Windows（ネイティブ） |
+|---|---|---|---|
+| MCP サーバー、prompt hook、heartbeat / continuity デーモン | ✅ | ✅ | ✅ |
+| PC マイク（`mic_source = "local"`、hearing） | ALSA | AVFoundation | DirectShow（最初のデバイス、または `MIC_DEVICE`） |
+| 体温感覚 | 温度センサー | 取得不可 | LibreHardwareMonitor（管理者起動時は ACPI も可） |
+| `autonomous-action.sh` | cron | cron / launchd | Git Bash + タスクスケジューラ |
+
+CI では 3 つの OS すべてでテストと全サーバーの起動を確認しています。実機のカメラ・マイク・
+スピーカーは CI の対象外です。
 
 ### ハードウェア
 - **USB ウェブカメラ**（任意）: nuroum V11 等
@@ -305,7 +317,7 @@ codex
 設定一覧は `codex mcp list`、接続状態は Codex 内の `/mcp` で確認する。
 一覧への表示だけでは接続成功を意味しない。テンプレートでは全14サーバーを無効にしている。
 `mcp-pet` は個別のカメラサーバーの代わりに使える統合サーバーで、
-`system-temperature` は Linux sensors が必要。
+`system-temperature` は Linux sensors、または Windows の LibreHardwareMonitor が必要。
 
 認証情報は各パッケージの `.env` または環境変数で管理し、
 対応する動作設定は既存の [`mcpBehavior.toml`](./mcpBehavior.toml) で管理する。
@@ -555,7 +567,14 @@ codex -c features.codex_hooks=true
 ./.codex/hooks/heartbeat-daemon.sh
 ```
 
-これが `/tmp/interoception_state.json` を更新し、prompt hook 側はそこから
+Windows ネイティブでは Python ファイルを直接実行します（タスクスケジューラに登録する場合も同じ）:
+
+```powershell
+uv run --no-project python .codex/hooks/heartbeat_daemon.py
+uv run --no-project python .codex/hooks/continuity_daemon.py
+```
+
+これが `/tmp/interoception_state.json`（Windows は `%TEMP%`）を更新し、prompt hook 側はそこから
 heartbeat 数、`mem_free` のトレンド、thermal、直近の arousal snapshot も注入します。
 
 継続する自己モデルをもう一段強くしたい場合は、
@@ -689,7 +708,7 @@ python3 ./scripts/companion-biometrics-ingest.py
 ```
 
 これで `http://0.0.0.0:8765/ingest` に LAN 受け口が立ち、continuity がそのまま
-読める `/tmp/companion_biometrics.json` へ書き込みます。JSON を `POST` できる
+読める `/tmp/companion_biometrics.json`（Windows は `%TEMP%`）へ書き込みます。JSON を `POST` できる
 送信側なら何でも使えて、最小 payload はたとえば次の形です。
 
 ```json
@@ -791,6 +810,12 @@ crontab -e
 # 以下を追加
 */5  * * * * cd /path/to/embodied-codex/desire-system && uv run python desire_updater.py >> ~/.codex/autonomous-logs/desire-updater.log 2>&1
 */10 * * * * /path/to/embodied-codex/autonomous-action.sh
+```
+
+Windows では、Git Bash 経由でタスクスケジューラに登録します:
+
+```powershell
+schtasks /Create /SC MINUTE /MO 10 /TN embodied-codex-heartbeat /TR "\"C:\Program Files\Git\bin\bash.exe\" C:/dev/embodied-codex/autonomous-action.sh"
 ```
 
 continuity が安定しているときは、従来どおり時間帯と確率で間引かれます。

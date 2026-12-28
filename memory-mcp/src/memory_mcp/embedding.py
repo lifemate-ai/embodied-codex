@@ -27,6 +27,17 @@ class E5EmbeddingFunction:
         self._model_name = model_name
         self._model: Any = None  # lazy load; actual type is SentenceTransformer
 
+    def import_backend(self) -> None:
+        """Import the native libraries without loading the model.
+
+        Call this from the main thread on Windows: a first import from a worker
+        thread can block forever inside the OpenBLAS DLL initialisation.
+        """
+        try:
+            import sentence_transformers  # noqa: F401
+        except ImportError as e:
+            logger.warning("Embedding backend is unavailable: %s", e)
+
     def _load_model(self) -> None:
         """モデルを遅延ロード。"""
         if self._model is None:

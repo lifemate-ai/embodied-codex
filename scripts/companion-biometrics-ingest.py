@@ -6,10 +6,14 @@ import argparse
 import datetime as dt
 import json
 import os
+import sys
+import tempfile
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+
+SHARED_TEMP_DIR = tempfile.gettempdir() if sys.platform == "win32" else "/tmp"
 
 
 def write_json(path: Path, payload: dict[str, Any]) -> None:
@@ -134,7 +138,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--output",
-        default=os.getenv("CODEX_COMPANION_BIOMETRICS_PATH", "/tmp/companion_biometrics.json"),
+        default=os.getenv("CODEX_COMPANION_BIOMETRICS_PATH")
+        or os.path.join(SHARED_TEMP_DIR, "companion_biometrics.json"),
     )
     parser.add_argument(
         "--token",

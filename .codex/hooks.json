@@ -5,8 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash ./.codex/hooks/user-prompt-submit-interoception.sh",
-            "timeout": 5,
+            "command": "uv run --no-project --quiet python ./.codex/hooks/user_prompt_submit_interoception.py",
+            "timeout": 15,
             "statusMessage": "Injecting interoception"
           }
         ]

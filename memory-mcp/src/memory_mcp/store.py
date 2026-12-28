@@ -300,6 +300,10 @@ class MemoryStore:
         self._embedding_fn = E5EmbeddingFunction(config.embedding_model)
         self._bm25_index = BM25Index()
 
+    def import_embedding_backend(self) -> None:
+        """Import the embedding stack on the caller's thread."""
+        self._embedding_fn.import_backend()
+
     # ── Connection ──────────────────────────────
 
     async def connect(self) -> None:

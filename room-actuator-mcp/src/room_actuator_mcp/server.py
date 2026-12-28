@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import os
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -75,7 +76,7 @@ class LightingMCPServer:
         override = os.environ.get("CODEX_CONTINUITY_RECORD_SCRIPT")
         if override:
             return Path(override)
-        return Path(__file__).resolve().parents[3] / "scripts" / "continuity-record.sh"
+        return Path(__file__).resolve().parents[3] / "scripts" / "continuity-daemon.ts"
 
     def _format_light_status(self, status: dict[str, Any]) -> str:
         parts = [
@@ -195,6 +196,14 @@ class LightingMCPServer:
                     )
         return ("record-action", " ".join(str(part) for part in detail_parts if part))
 
+    @staticmethod
+    def _continuity_record_command(script: Path) -> list[str]:
+        """Run .ts recorders through bun; Windows cannot execute shell scripts."""
+        if script.suffix == ".ts":
+            bun = os.environ.get("BUN_BIN") or shutil.which("bun") or "bun"
+            return [bun, "run", str(script)]
+        return [str(script)]
+
     async def _record_continuity_event(self, command: str, detail: str) -> None:
         script = self._continuity_record_script
         if not script.exists():
@@ -207,10 +216,12 @@ class LightingMCPServer:
         process: asyncio.subprocess.Process | None = None
         try:
             process = await asyncio.create_subprocess_exec(
-                str(script),
+                *self._continuity_record_command(script),
                 command,
                 "room-actuator",
                 normalized,
+                cwd=script.parent.parent if script.suffix == ".ts" else None,
+                stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.PIPE,
             )
@@ -222,7 +233,7 @@ class LightingMCPServer:
                     (stderr or b"").decode().strip(),
                 )
         except FileNotFoundError:
-            logger.warning("Continuity recorder script is not executable: %s", script)
+            logger.warning("Continuity recorder could not be started: %s", script)
         except asyncio.TimeoutError:
             if process is not None:
                 process.kill()

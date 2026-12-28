@@ -2,15 +2,22 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
 from ._behavior import get_behavior
 
-SEGMENT_DIR = Path("/tmp/hearing_segments")
+# Shared with the hearing hooks, which resolve ${HEARING_DIR:-${TMPDIR:-/tmp}}.
+HEARING_DIR = Path(os.environ.get("HEARING_DIR") or tempfile.gettempdir())
+
+SEGMENT_DIR = HEARING_DIR / "hearing_segments"
 SEGMENT_LIST = SEGMENT_DIR / "list.csv"
-BUFFER_FILE = Path("/tmp/hearing_buffer.jsonl")
-PID_FILE = Path("/tmp/hearing-daemon.pid")
+BUFFER_FILE = HEARING_DIR / "hearing_buffer.jsonl"
+PID_FILE = HEARING_DIR / "hearing-daemon.pid"
+STOP_OFFSET_FILE = HEARING_DIR / "hearing_stop_offset"
+STOP_COUNTER_FILE = HEARING_DIR / "hearing-stop-counter"
 
 SEGMENT_SECS_DEFAULT = 5
 POLL_INTERVAL = 0.5

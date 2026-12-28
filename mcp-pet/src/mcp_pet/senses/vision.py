@@ -11,7 +11,7 @@ from typing import Any
 
 from mcp.types import ImageContent, TextContent, Tool
 
-from ..config import VisionConfig
+from ..config import VisionConfig, default_capture_dir
 from ..types import CaptureResult, Direction, SenseStatus
 from .base import Sense
 
@@ -25,9 +25,9 @@ logger = logging.getLogger(__name__)
 class VisionSense(Sense):
     """Vision sense combining USB webcam and optional ONVIF PTZ camera."""
 
-    def __init__(self, config: VisionConfig, capture_dir: str = "/tmp/mcp-pet") -> None:
+    def __init__(self, config: VisionConfig, capture_dir: str | None = None) -> None:
         self._config = config
-        self._capture_dir = capture_dir
+        self._capture_dir = capture_dir or default_capture_dir()
 
         self._usb_available = False
         self._onvif_adapter = None  # type: ignore[assignment]

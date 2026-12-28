@@ -1,6 +1,7 @@
 """Configuration for TTS MCP Server."""
 
 import os
+import tempfile
 from dataclasses import dataclass
 
 from dotenv import load_dotenv
@@ -94,7 +95,8 @@ class PlaybackConfig:
                 os.getenv("TTS_PLAY_AUDIO") or os.getenv("ELEVENLABS_PLAY_AUDIO"), True,
             ),
             save_dir=os.getenv("TTS_SAVE_DIR")
-            or os.getenv("ELEVENLABS_SAVE_DIR", "/tmp/tts-mcp"),
+            or os.getenv("ELEVENLABS_SAVE_DIR")
+            or os.path.join(tempfile.gettempdir(), "tts-mcp"),
             playback=os.getenv("TTS_PLAYBACK")
             or os.getenv("ELEVENLABS_PLAYBACK", "auto"),
             pulse_sink=os.getenv("ELEVENLABS_PULSE_SINK") or None,

@@ -1,6 +1,7 @@
 """Tests for PET configuration."""
 
 import os
+import tempfile
 
 import pytest
 
@@ -48,7 +49,7 @@ class TestPETConfig:
     def test_defaults(self):
         config = PETConfig()
         assert config.name == "mcp-pet"
-        assert config.capture_dir == "/tmp/mcp-pet"
+        assert config.capture_dir == os.path.join(tempfile.gettempdir(), "mcp-pet")
         assert isinstance(config.vision, VisionConfig)
 
     def test_from_env(self, monkeypatch):
@@ -62,7 +63,7 @@ class TestPETConfig:
         monkeypatch.setenv("PET_CAPTURE_DIR", "/tmp/test-pet")
         config = PETConfig.from_env()
         assert config.server.enabled is True
-        assert config.vision.skyway_frame_path == "/tmp/test-pet/latest.jpg"
+        assert config.vision.skyway_frame_path == os.path.join("/tmp/test-pet", "latest.jpg")
         assert config.vision.skyway_enabled is True
 
     def test_server_does_not_override_explicit_skyway(self, monkeypatch):

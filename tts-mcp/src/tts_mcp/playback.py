@@ -127,7 +127,8 @@ def _play_with_paplay(
         wav_path = str(Path(file_path).with_suffix(".wav"))
         result = subprocess.run(
             [ffmpeg, "-y", "-i", file_path, wav_path],
-            check=False, capture_output=True, text=True,
+            check=False, capture_output=True, text=True, errors="replace",
+            stdin=subprocess.DEVNULL,
         )
         if result.returncode != 0:
             error = result.stderr.strip() or result.stdout.strip()
@@ -139,7 +140,8 @@ def _play_with_paplay(
     if pulse_server:
         env["PULSE_SERVER"] = pulse_server
     result = subprocess.run(
-        [paplay, wav_path], check=False, capture_output=True, text=True, env=env,
+        [paplay, wav_path], check=False, capture_output=True, text=True, errors="replace",
+        stdin=subprocess.DEVNULL, env=env,
     )
     if result.returncode == 0:
         notes: list[str] = []
@@ -168,7 +170,8 @@ def play_audio(
         afplay = shutil.which("afplay")
         if afplay:
             result = subprocess.run(
-                [afplay, file_path], check=False, capture_output=True, text=True,
+                [afplay, file_path], check=False, capture_output=True, text=True, errors="replace",
+                stdin=subprocess.DEVNULL,
             )
             if result.returncode == 0:
                 return "played via afplay"
@@ -230,7 +233,8 @@ def play_audio(
             return f"playback skipped (no ffplay, last error: {last_error})"
         result = subprocess.run(
             [ffplay, "-nodisp", "-autoexit", "-loglevel", "error", file_path],
-            check=False, capture_output=True, text=True,
+            check=False, capture_output=True, text=True, errors="replace",
+            stdin=subprocess.DEVNULL,
         )
         if result.returncode == 0:
             return "played via ffplay"

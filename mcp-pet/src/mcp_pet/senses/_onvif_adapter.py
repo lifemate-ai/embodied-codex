@@ -20,7 +20,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from ..config import VisionConfig
+from ..config import VisionConfig, default_capture_dir
 from ..types import CaptureResult, Direction, MoveResult
 
 logger = logging.getLogger(__name__)
@@ -52,9 +52,9 @@ class CameraPosition:
 class ONVIFAdapter:
     """ONVIF PTZ camera adapter for Tapo C210/C220 and compatible cameras."""
 
-    def __init__(self, config: VisionConfig, capture_dir: str = "/tmp/mcp-pet") -> None:
+    def __init__(self, config: VisionConfig, capture_dir: str | None = None) -> None:
         self._config = config
-        self._capture_dir = Path(capture_dir)
+        self._capture_dir = Path(capture_dir or default_capture_dir())
         self._lock = asyncio.Lock()
 
         self._cam = None
@@ -241,7 +241,10 @@ class ONVIFAdapter:
                 "-frames:v", "1", "-f", "image2", "-y", tmp_path,
             ]
             process = await asyncio.create_subprocess_exec(
-                *cmd, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE,
+                *cmd,
+                stdin=asyncio.subprocess.DEVNULL,
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.PIPE,
             )
             try:
                 _, stderr_data = await asyncio.wait_for(process.communicate(), timeout=10.0)

@@ -56,6 +56,17 @@ def test_audio_detail_truncates_transcript():
 
 
 @pytest.mark.asyncio
+async def test_default_recorder_runs_through_bun(monkeypatch):
+    """Windows cannot execute a .sh file, so the default recorder goes to bun."""
+    monkeypatch.delenv("CODEX_CONTINUITY_RECORD_SCRIPT", raising=False)
+    monkeypatch.setenv("BUN_BIN", "/opt/bun")
+    script = CameraMCPServer()._continuity_record_script
+
+    assert script.is_file()
+    assert CameraMCPServer._continuity_record_command(script) == ["/opt/bun", "run", str(script)]
+
+
+@pytest.mark.asyncio
 async def test_record_continuity_event_invokes_wrapper(monkeypatch, tmp_path):
     script = tmp_path / "continuity-record.sh"
     script.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")

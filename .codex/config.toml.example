@@ -31,6 +31,8 @@ tool_timeout_sec = 120
 enabled = false
 command = "uv"
 args = ["--directory", "/path/to/embodied-codex/memory-mcp", "run", "memory-mcp"]
+# Importing the embedding stack at startup can exceed the 10-second default on Windows.
+startup_timeout_sec = 120
 
 # Social cognition facade
 [mcp_servers.sociality]
@@ -63,7 +65,7 @@ command = "uv"
 args = ["--directory", "/path/to/embodied-codex/tts-mcp", "run", "tts-mcp"]
 tool_timeout_sec = 600
 
-# System temperature (Linux sensors required)
+# System temperature (Linux sensors, or LibreHardwareMonitor on Windows; none on macOS)
 [mcp_servers.system-temperature]
 enabled = false
 command = "uv"

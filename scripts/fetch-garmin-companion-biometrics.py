@@ -12,6 +12,7 @@ import datetime as dt
 import json
 import os
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -46,8 +47,10 @@ def load_dotenv(path: Path) -> None:
 
 load_dotenv(DOTENV_PATH)
 
+SHARED_TEMP_DIR = tempfile.gettempdir() if sys.platform == "win32" else "/tmp"
 OUTPUT_PATH = Path(
-    os.getenv("CODEX_COMPANION_BIOMETRICS_PATH", "/tmp/companion_biometrics.json")
+    os.getenv("CODEX_COMPANION_BIOMETRICS_PATH")
+    or os.path.join(SHARED_TEMP_DIR, "companion_biometrics.json")
 ).expanduser()
 TOKENSTORE = Path(
     expand_env_value(
