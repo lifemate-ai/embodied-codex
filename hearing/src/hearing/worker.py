@@ -11,9 +11,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import locale
 import logging
 import os
 import platform
+import re
 import signal
 import subprocess
 import sys
@@ -49,6 +51,32 @@ def _handle_signal(signum: int, _frame: object) -> None:
 # ── ffmpeg management ─────────────────────────────────────────────────
 
 
+def _find_dshow_audio_device() -> str:
+    """Return the first DirectShow audio device ffmpeg lists on Windows."""
+    # ffmpeg prints the list to stderr and exits nonzero; that is expected.
+    result = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-list_devices", "true", "-f", "dshow", "-i", "dummy"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        timeout=10,
+        check=False,
+    )
+    # Current ffmpeg writes UTF-8; older builds use the ANSI code page.
+    try:
+        listing = result.stderr.decode("utf-8")
+    except UnicodeDecodeError:
+        listing = result.stderr.decode(locale.getpreferredencoding(False), errors="replace")
+
+    devices = re.findall(r'"([^"]+)"\s+\(audio\)', listing)
+    if not devices:
+        raise RuntimeError(
+            "No DirectShow audio device found. Set MIC_DEVICE to your microphone's name "
+            "(list devices with: ffmpeg -list_devices true -f dshow -i dummy)"
+        )
+    return devices[0]
+
+
 def _build_ffmpeg_cmd(source: str, segment_seconds: int) -> list[str]:
     system = platform.system()
 
@@ -57,6 +85,10 @@ def _build_ffmpeg_cmd(source: str, segment_seconds: int) -> list[str]:
             input_args = ["-f", "avfoundation", "-i", ":0"]
         elif system == "Linux":
             input_args = ["-f", "alsa", "-i", "default"]
+        elif system == "Windows":
+            # DirectShow has no "default" alias; it needs a device name.
+            device = os.environ.get("MIC_DEVICE") or _find_dshow_audio_device()
+            input_args = ["-f", "dshow", "-i", f"audio={device}"]
         else:
             raise RuntimeError(
                 f"Unsupported platform for local microphone: {system}"

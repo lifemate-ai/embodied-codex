@@ -47,9 +47,11 @@ export HOME="$(resolve_home)"
 export PATH="${HOME}/.local/bin:${HOME}/bin:/home/linuxbrew/.linuxbrew/bin:/opt/homebrew/bin:${PATH:-/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=.codex/hooks/_python.sh
+source "$SCRIPT_DIR/.codex/hooks/_python.sh"
 
 replace_config_value() {
-  python3 - "$1" "$2" "$3" <<'PY'
+  run_python - "$1" "$2" "$3" <<'PY'
 from pathlib import Path
 import re
 import sys
@@ -60,7 +62,7 @@ value = sys.argv[3]
 pattern = re.compile(rf"^{re.escape(key)}=.*$", re.MULTILINE)
 text = path.read_text(encoding="utf-8")
 updated = pattern.sub(f"{key}={value}", text)
-path.write_text(updated, encoding="utf-8")
+path.write_bytes(updated.encode("utf-8"))
 PY
 }
 
@@ -121,7 +123,7 @@ else
 fi
 
 # timeout コマンド検出（GNU coreutils or macOS built-in）
-TIMEOUT_CMD=$(which timeout 2>/dev/null || which gtimeout 2>/dev/null)
+TIMEOUT_CMD=$(command -v timeout || command -v gtimeout || true)
 
 LOG_DIR="$SCRIPT_DIR/.autonomous-logs"
 mkdir -p "$LOG_DIR"
@@ -200,13 +202,13 @@ if [ "$SKIP_SCHEDULE" = false ]; then
   CONTINUITY_STATUS_JSON="$(bun run "$SCRIPT_DIR/scripts/continuity-daemon.ts" status 2>/dev/null || true)"
 
   if [ -n "$CONTINUITY_STATUS_JSON" ]; then
-    CONTINUITY_META="$(python3 - "$CONTINUITY_STATUS_JSON" <<'PY'
+    CONTINUITY_META="$(run_python - "$CONTINUITY_STATUS_JSON" <<'PY'
 import json
 import sys
 
 data = json.loads(sys.argv[1])
 
-def clean(value: object | None) -> str:
+def clean(value) -> str:
     if value is None:
         return ""
     return str(value).replace("\n", " ").replace("\t", " ").strip()
@@ -288,6 +290,7 @@ print(
 )
 PY
 )"
+    CONTINUITY_META="${CONTINUITY_META%$'\r'}"
     IFS=$'\x1f' read -r CONTINUITY_FORCE_WAKE CONTINUITY_WAKE_REASON CONTINUITY_BAND CONTINUITY_NOTE CONTINUITY_RECENT CONTINUITY_LAST_ACTION CONTINUITY_LAST_OBSERVATION CONTINUITY_COMPANION_PRESENCE CONTINUITY_PRESENCE_SOURCE CONTINUITY_PRESENCE_LAST_CHANGED CONTINUITY_BIOMETRICS_SOURCE CONTINUITY_COMPANION_HEART_RATE CONTINUITY_COMPANION_HEART_RATE_AT CONTINUITY_COMPANION_RESTING_HEART_RATE CONTINUITY_COMPANION_SLEEP_SCORE CONTINUITY_COMPANION_SLEEP_AT CONTINUITY_COMPANION_BODY_BATTERY CONTINUITY_COMPANION_BODY_BATTERY_AT CONTINUITY_ROOM_SENSOR_NAME CONTINUITY_ROOM_SENSOR_SOURCE CONTINUITY_ROOM_SENSOR_TEMP CONTINUITY_ROOM_SENSOR_HUMIDITY CONTINUITY_ROOM_SENSOR_ILLUMINANCE CONTINUITY_ROOM_SENSOR_MOTION CONTINUITY_ROOM_SENSOR_UPDATED CONTINUITY_GPS_MODE CONTINUITY_GPS_LATITUDE CONTINUITY_GPS_LONGITUDE CONTINUITY_GPS_ELEVATION CONTINUITY_GPS_SPEED CONTINUITY_GPS_CLIMB CONTINUITY_GPS_TIME CONTINUITY_GPS_TOTAL_SATELLITES CONTINUITY_GPS_USED_SATELLITES CONTINUITY_GPS_UPDATED CONTINUITY_GPS_PLACE_LABEL CONTINUITY_GPS_PLACE_ROAD CONTINUITY_GPS_PLACE_NEIGHBOURHOOD CONTINUITY_GPS_PLACE_LOCALITY CONTINUITY_GPS_PLACE_REGION CONTINUITY_GPS_PLACE_COUNTRY CONTINUITY_GPS_PLACE_POSTCODE CONTINUITY_GPS_PLACE_UPDATED CONTINUITY_OPEN_THREADS CONTINUITY_THREAD_COUNT CONTINUITY_AFFECT_TONE CONTINUITY_AFFECT_INTENSITY CONTINUITY_AFFECT_VALENCE CONTINUITY_AFFECT_NOTE CONTINUITY_FAVORED_LIGHT CONTINUITY_SOCIAL_PROXIMITY CONTINUITY_VOICE_STYLE <<< "$CONTINUITY_META"
 
     if [ "$CONTINUITY_FORCE_WAKE" = "true" ]; then
@@ -634,7 +637,7 @@ else
   }
 
   extract_thread_id() {
-    python - "$1" <<'PY'
+    run_python - "$1" <<'PY' | tr -d '\r'
 import json
 import sys
 

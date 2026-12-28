@@ -2,6 +2,7 @@
 
 import os
 import re
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -13,6 +14,10 @@ except ModuleNotFoundError:
 from dotenv import load_dotenv
 
 load_dotenv()
+
+
+def _default_capture_dir() -> str:
+    return str(Path(tempfile.gettempdir()) / "wifi-cam-mcp")
 
 
 @dataclass(frozen=True)
@@ -115,8 +120,9 @@ class ServerConfig:
 
     name: str = "wifi-cam-mcp"
     version: str = "0.1.0"
-    capture_dir: str = "/tmp/wifi-cam-mcp"
+    capture_dir: str = field(default_factory=_default_capture_dir)
     mic_source: str = "camera"  # "camera" (RTSP) or "local" (PC microphone)
+    mic_device: str | None = None  # DirectShow device name for the Windows local mic
 
     @classmethod
     def from_env(cls) -> "ServerConfig":
@@ -127,8 +133,9 @@ class ServerConfig:
         return cls(
             name=os.getenv("MCP_SERVER_NAME", "wifi-cam-mcp"),
             version=os.getenv("MCP_SERVER_VERSION", "0.1.0"),
-            capture_dir=os.getenv("CAPTURE_DIR", "/tmp/wifi-cam-mcp"),
+            capture_dir=os.getenv("CAPTURE_DIR", "").strip() or _default_capture_dir(),
             mic_source=mic_source,
+            mic_device=os.getenv("MIC_DEVICE") or None,
         )
 
 

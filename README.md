@@ -33,7 +33,7 @@ Traditional LLMs were passive — they could only see what was shown to them. Wi
 | [x-mcp](./x-mcp/) | Public voice | Read and post on X for a public-facing embodied agent | X API credentials |
 | [latent-loop-mcp](./latent-loop-mcp/) | Latent cognition | Recurrent-style reasoning state, adaptive halting, fact composition | SQLite |
 | [recursive-context-mcp](./recursive-context-mcp/) | Context workspace | RLM-style large-context inspection, slicing, and sub-query packetization | Local files + SQLite |
-| [system-temperature-mcp](./system-temperature-mcp/) | Body temperature | System temperature monitoring | Linux sensors |
+| [system-temperature-mcp](./system-temperature-mcp/) | Body temperature | System temperature monitoring | Linux sensors / LibreHardwareMonitor on Windows |
 | [mobility-mcp](./mobility-mcp/) | Legs | Use a robot vacuum as legs (Tuya control) | Tuya-compatible robot vacuums e.g. VersLife L6 (~$80) |
 | [room-actuator-mcp](./room-actuator-mcp/) | Hands, Thermoregulation | Control room lights and air conditioners via Home Assistant or Nature Remo | Home Assistant / Nature Remo |
 
@@ -44,6 +44,18 @@ Traditional LLMs were passive — they could only see what was shown to them. Wi
 </p>
 
 ## Requirements
+
+### Platforms
+
+| | Linux | macOS | Windows (native) |
+|---|---|---|---|
+| MCP servers, prompt hook, heartbeat / continuity daemons | ✅ | ✅ | ✅ |
+| PC microphone (`mic_source = "local"`, hearing) | ALSA | AVFoundation | DirectShow (first device, or `MIC_DEVICE`) |
+| Body temperature | thermal sensors | not available | LibreHardwareMonitor, or ACPI when elevated |
+| `autonomous-action.sh` | cron | cron / launchd | Git Bash + Task Scheduler |
+
+CI runs the tests and starts every server on all three systems. It cannot cover real cameras,
+microphones, or speakers.
 
 ### Hardware
 - **USB Webcam** (optional): nuroum V11 etc.
@@ -211,7 +223,10 @@ cd system-temperature-mcp
 uv sync
 ```
 
-> **Note**: Does not work on WSL2 as temperature sensors are not accessible.
+> **Note**: Temperature sensors are not accessible on WSL2 or macOS. On native Windows, run
+> [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) as administrator and
+> enable *Options → Remote Web Server → Run*. Set `SYSTEM_TEMPERATURE_LHM_URL` if you do not use
+> the default `http://localhost:8085/data.json`.
 
 #### mobility-mcp (Legs)
 
@@ -281,7 +296,7 @@ codex
 Use `codex mcp list` for configured servers and `/mcp` inside Codex for connection status.
 Being listed does not establish a successful connection. All 14 servers are disabled in the template.
 `mcp-pet` is a unified alternative to separate camera servers;
-`system-temperature` requires Linux sensors.
+`system-temperature` requires Linux sensors, or LibreHardwareMonitor on Windows.
 
 Keep credentials in package `.env` files or environment variables. Keep supported device
 behavior settings in the existing [`mcpBehavior.toml`](./mcpBehavior.toml); see package
@@ -526,7 +541,14 @@ periodically (for example every 5 seconds via `launchd`, `systemd`, or cron):
 ./.codex/hooks/heartbeat-daemon.sh
 ```
 
-That daemon writes `/tmp/interoception_state.json`, and the prompt hook will then also inject
+On native Windows, run the Python files directly, for example from Task Scheduler:
+
+```powershell
+uv run --no-project python .codex/hooks/heartbeat_daemon.py
+uv run --no-project python .codex/hooks/continuity_daemon.py
+```
+
+That daemon writes `/tmp/interoception_state.json` (`%TEMP%` on Windows), and the prompt hook will then also inject
 heartbeat count, memory-free trend, thermal reading, and the cached phase/arousal snapshot.
 
 To bootstrap a stronger persistent self-model, run
@@ -657,7 +679,7 @@ python3 ./scripts/companion-biometrics-ingest.py
 ```
 
 That starts a LAN receiver on `http://0.0.0.0:8765/ingest` and writes the same
-`/tmp/companion_biometrics.json` file that continuity already understands. Any sender
+`/tmp/companion_biometrics.json` (`%TEMP%` on Windows) file that continuity already understands. Any sender
 that can `POST` JSON can use it. A minimal payload looks like:
 
 ```json

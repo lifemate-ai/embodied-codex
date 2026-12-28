@@ -47,6 +47,10 @@ ffmpeg も必要:
 ```bash
 # macOS
 brew install ffmpeg
+# Ubuntu / Debian
+sudo apt install ffmpeg
+# Windows
+winget install ffmpeg
 ```
 
 ### 2. MCP サーバーの登録
@@ -72,7 +76,12 @@ brew install ffmpeg
 `.claude/settings.json` に 2 つのフックを追加する（`.claude/settings.example.json` を参照）:
 
 - **`hearing-hook.sh`** → `UserPromptSubmit` イベント
-- **`hearing-stop-hook.sh`** → `Stop` イベント（timeout は 20 秒以上を推奨）
+- **`hearing-stop-hook.sh`** → `Stop` イベント（timeout は 25 秒以上を推奨）
+
+Windows の `bash` は WSL を指すことがあるので、Git Bash の実体
+（`C:\Program Files\Git\bin\bash.exe`）を command に指定する。Python は自動で探すが、
+`HEARING_PYTHON` で固定もできる。PC マイクは最初の DirectShow デバイスを使い、
+`MIC_DEVICE` で変更できる。
 
 ### 4. 設定（任意）
 
@@ -141,7 +150,7 @@ hearing/
 
 ## Temporary Files
 
-すべて `/tmp/` 以下に書き出される。`stop_listening` 時に主要ファイルはクリアされる。
+すべて `HEARING_DIR`（未設定なら OS の一時ディレクトリ）以下に書き出される。`stop_listening` 時に主要ファイルはクリアされる。
 
 | ファイル | 書き手 | 用途 |
 |---------|--------|------|

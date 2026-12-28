@@ -9,17 +9,22 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import os
-import signal
 import sys
-from pathlib import Path
 
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp.types import TextContent, Tool
 
 from ._behavior import get_behavior
-from .config import BUFFER_FILE, PID_FILE, SEGMENT_DIR, HearingConfig
+from ._process import stop_worker
+from .config import (
+    BUFFER_FILE,
+    PID_FILE,
+    SEGMENT_DIR,
+    STOP_COUNTER_FILE,
+    STOP_OFFSET_FILE,
+    HearingConfig,
+)
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -146,8 +151,8 @@ class HearingMCPServer:
 
         # Clear stale buffer and offset
         BUFFER_FILE.write_text("")
-        Path("/tmp/hearing_stop_offset").unlink(missing_ok=True)
-        Path("/tmp/hearing-stop-counter").unlink(missing_ok=True)
+        STOP_OFFSET_FILE.unlink(missing_ok=True)
+        STOP_COUNTER_FILE.unlink(missing_ok=True)
 
         self._running = True
 
@@ -164,25 +169,15 @@ class HearingMCPServer:
         if not self._running:
             return [TextContent(type="text", text="Not currently listening.")]
 
-        if self._worker_proc and self._worker_proc.returncode is None:
-            try:
-                os.killpg(self._worker_proc.pid, signal.SIGTERM)
-            except (ProcessLookupError, PermissionError):
-                pass
-            try:
-                await asyncio.wait_for(self._worker_proc.wait(), timeout=10.0)
-            except asyncio.TimeoutError:
-                try:
-                    os.killpg(self._worker_proc.pid, signal.SIGKILL)
-                except (ProcessLookupError, PermissionError):
-                    pass
+        if self._worker_proc:
+            await stop_worker(self._worker_proc)
 
         PID_FILE.unlink(missing_ok=True)
         SEGMENT_DIR.joinpath(".worker_ready").unlink(missing_ok=True)
         # Clear buffer and offset on stop
         BUFFER_FILE.write_text("")
-        Path("/tmp/hearing_stop_offset").unlink(missing_ok=True)
-        Path("/tmp/hearing-stop-counter").unlink(missing_ok=True)
+        STOP_OFFSET_FILE.unlink(missing_ok=True)
+        STOP_COUNTER_FILE.unlink(missing_ok=True)
         self._worker_proc = None
         self._running = False
 

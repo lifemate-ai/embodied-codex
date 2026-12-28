@@ -2,13 +2,14 @@ import { mkdir, appendFile, readFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import {
   ATTENTION_MAP,
+  HOME_DIR,
   INTENTION_HINTS,
+  SHARED_TEMP_DIR,
   loadDesireState,
   dominantDesire,
   type DesireName,
 } from "./attention-lib";
 
-const HOME_DIR = Bun.env.HOME ?? "";
 const DEFAULT_CONTINUITY_DIR = HOME_DIR
   ? `${HOME_DIR}/.codex/continuity`
   : `${import.meta.dir}/../.continuity`;
@@ -19,9 +20,11 @@ const EVENT_LOG_PATH =
   Bun.env.CODEX_CONTINUITY_EVENT_LOG_PATH ??
   `${DEFAULT_CONTINUITY_DIR}/events.jsonl`;
 const INTEROCEPTION_STATE_PATH =
-  Bun.env.CODEX_INTEROCEPTION_STATE_FILE ?? "/tmp/interoception_state.json";
+  Bun.env.CODEX_INTEROCEPTION_STATE_FILE ??
+  `${SHARED_TEMP_DIR}/interoception_state.json`;
 const COMPANION_BIOMETRICS_PATH =
-  Bun.env.CODEX_COMPANION_BIOMETRICS_PATH ?? "/tmp/companion_biometrics.json";
+  Bun.env.CODEX_COMPANION_BIOMETRICS_PATH ??
+  `${SHARED_TEMP_DIR}/companion_biometrics.json`;
 const ROOM_ACTUATOR_ENV_PATH =
   Bun.env.CODEX_ROOM_ACTUATOR_ENV_PATH ??
   `${import.meta.dir}/../room-actuator-mcp/.env`;

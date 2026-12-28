@@ -23,6 +23,7 @@ PLATFORM_MAP = {
     ("darwin", "arm64"): "go2rtc_mac_arm64",
     ("windows", "amd64"): "go2rtc_win64",
     ("windows", "x86"): "go2rtc_win32",
+    ("windows", "arm64"): "go2rtc_win_arm64",
 }
 
 
@@ -75,7 +76,7 @@ def _download_file(url: str, dest: Path) -> None:
     tmp_path = dest.with_suffix(".tmp")
     try:
         urllib.request.urlretrieve(url, str(tmp_path))
-        tmp_path.rename(dest)
+        tmp_path.replace(dest)
     except Exception:
         tmp_path.unlink(missing_ok=True)
         raise
@@ -158,7 +159,7 @@ def generate_config(
         f"log:\n"
         f"  level: info\n"
     )
-    config_path.write_text(content)
+    config_path.write_text(content, encoding="utf-8")
     logger.info("go2rtc config written to %s", config_path)
     return config_path
 
@@ -189,6 +190,7 @@ class Go2RTCProcess:
 
         self._process = subprocess.Popen(
             [str(self._bin_path), "-config", str(self._config_path)],
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
         )
@@ -196,7 +198,8 @@ class Go2RTCProcess:
         await asyncio.sleep(1.5)
 
         if self._process.poll() is not None:
-            stderr = self._process.stderr.read().decode() if self._process.stderr else ""
+            raw = self._process.stderr.read() if self._process.stderr else b""
+            stderr = raw.decode(errors="replace")
             raise RuntimeError(f"go2rtc exited immediately: {stderr}")
 
         if not self.is_running():

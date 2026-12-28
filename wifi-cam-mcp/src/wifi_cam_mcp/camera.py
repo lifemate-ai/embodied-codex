@@ -3,6 +3,7 @@
 import asyncio
 import base64
 import io
+import locale
 import logging
 import re
 import tempfile
@@ -16,7 +17,7 @@ from uuid import uuid4
 from PIL import Image
 
 from ._behavior import get_behavior
-from .config import CameraConfig
+from .config import CameraConfig, ServerConfig
 
 logger = logging.getLogger(__name__)
 
@@ -102,15 +103,52 @@ MAX_RECONNECT_RETRIES = 2
 RECONNECT_DELAY = 1.0  # seconds
 
 
+async def _find_dshow_audio_device() -> str:
+    """Return the first DirectShow audio device ffmpeg lists on Windows."""
+    # ffmpeg prints the list to stderr and exits nonzero; that is expected.
+    process = await asyncio.create_subprocess_exec(
+        "ffmpeg",
+        "-hide_banner",
+        "-list_devices",
+        "true",
+        "-f",
+        "dshow",
+        "-i",
+        "dummy",
+        stdin=asyncio.subprocess.DEVNULL,
+        stdout=asyncio.subprocess.DEVNULL,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        _, stderr_data = await asyncio.wait_for(process.communicate(), timeout=10.0)
+    except asyncio.TimeoutError:
+        process.kill()
+        raise RuntimeError("DirectShow device listing timed out after 10s") from None
+
+    # Current ffmpeg writes UTF-8; older builds use the ANSI code page.
+    try:
+        listing = stderr_data.decode("utf-8")
+    except UnicodeDecodeError:
+        listing = stderr_data.decode(locale.getpreferredencoding(False), errors="replace")
+
+    devices = re.findall(r'"([^"]+)"\s+\(audio\)', listing)
+    if not devices:
+        raise RuntimeError(
+            "No DirectShow audio device found. Set MIC_DEVICE to your microphone's name "
+            "(list devices with: ffmpeg -list_devices true -f dshow -i dummy)"
+        )
+    return devices[0]
+
+
 class TapoCamera:
     """Controller for Tapo cameras via ONVIF protocol.
 
     Supports C210, C220, and other ONVIF-compatible Tapo PTZ cameras.
     """
 
-    def __init__(self, config: CameraConfig, capture_dir: str = "/tmp/wifi-cam-mcp"):
+    def __init__(self, config: CameraConfig, capture_dir: str | None = None):
         self._config = config
-        self._capture_dir = Path(capture_dir)
+        self._capture_dir = Path(capture_dir or ServerConfig().capture_dir)
         self._lock = asyncio.Lock()
 
         # ONVIF objects (set on connect)
@@ -383,6 +421,7 @@ class TapoCamera:
 
             process = await asyncio.create_subprocess_exec(
                 *cmd,
+                stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.DEVNULL,
                 stderr=asyncio.subprocess.PIPE,
             )
@@ -644,7 +683,11 @@ class TapoCamera:
     # ------------------------------------------------------------------
 
     async def listen_audio(
-        self, duration: float = 5.0, transcribe: bool = False, mic_source: str = "camera"
+        self,
+        duration: float = 5.0,
+        transcribe: bool = False,
+        mic_source: str = "camera",
+        mic_device: str | None = None,
     ) -> AudioResult:
         """Record audio from the camera's microphone or local PC microphone.
 
@@ -652,6 +695,8 @@ class TapoCamera:
             duration: Duration in seconds to record (default: 5.0)
             transcribe: If True, transcribe audio using Whisper (default: False)
             mic_source: Audio source - "camera" (RTSP) or "local" (PC microphone)
+            mic_device: DirectShow device name for the Windows local microphone
+                (default: the first audio device ffmpeg lists)
 
         Returns:
             AudioResult with base64 encoded audio and optional transcript
@@ -700,6 +745,26 @@ class TapoCamera:
                         "-y",
                         file_path,
                     ]
+                elif system == "Windows":
+                    # DirectShow has no "default" alias; it needs a device name.
+                    device = mic_device or await _find_dshow_audio_device()
+                    cmd = [
+                        "ffmpeg",
+                        "-f",
+                        "dshow",
+                        "-audio_buffer_size",
+                        "50",
+                        "-i",
+                        f"audio={device}",
+                        "-ar",
+                        "16000",
+                        "-ac",
+                        "1",
+                        "-t",
+                        str(duration),
+                        "-y",
+                        file_path,
+                    ]
                 else:
                     raise RuntimeError(f"Unsupported platform for local microphone: {system}")
             else:
@@ -725,10 +790,19 @@ class TapoCamera:
 
             process = await asyncio.create_subprocess_exec(
                 *cmd,
+                stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.DEVNULL,
                 stderr=asyncio.subprocess.DEVNULL,
             )
-            await asyncio.wait_for(process.wait(), timeout=duration + 10.0)
+            timeout = duration + 10.0
+            try:
+                await asyncio.wait_for(process.wait(), timeout=timeout)
+            except asyncio.TimeoutError:
+                process.kill()
+                await process.wait()
+                raise RuntimeError(
+                    f"ffmpeg did not finish recording within {timeout:g}s"
+                ) from None
 
             with open(file_path, "rb") as f:
                 audio_data = f.read()

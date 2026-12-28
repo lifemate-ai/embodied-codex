@@ -49,6 +49,7 @@ def normalize_audio(input_path: str) -> str:
         ],
         check=True,
         capture_output=True,
+        stdin=subprocess.DEVNULL,
     )
     return out
 
@@ -87,7 +88,8 @@ def _start_tunnel(port: int) -> tuple[str, "subprocess.Popen[bytes]"]:
     if os.path.exists(cloudflared):
         proc = subprocess.Popen(
             [cloudflared, "tunnel", "--url", f"http://localhost:{port}"],
-            stdout=subprocess.PIPE,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
         )
         url = None
@@ -111,9 +113,9 @@ def _start_tunnel(port: int) -> tuple[str, "subprocess.Popen[bytes]"]:
 
     raise RuntimeError(
         "cloudflared not found. Install: "
-        "wget https://github.com/cloudflare/cloudflared/releases/latest/download/"
-        "cloudflared-linux-amd64 -O ~/.local/bin/cloudflared && "
-        "chmod +x ~/.local/bin/cloudflared"
+        "`winget install Cloudflare.cloudflared` (Windows), "
+        "`brew install cloudflared` (macOS), or see "
+        "https://github.com/cloudflare/cloudflared/releases (Linux)"
     )
 
 

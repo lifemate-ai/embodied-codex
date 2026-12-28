@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import sys
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -1365,6 +1366,8 @@ Date Range:
         """Connect to memory store (Phase 4: with episode manager & sensory integration)."""
         config = MemoryConfig.from_env()
         self._memory_store = MemoryStore(config)
+        if sys.platform == "win32":
+            self._memory_store.import_embedding_backend()
         await self._memory_store.connect()
         logger.info(f"Connected to memory store at {config.db_path}")
 

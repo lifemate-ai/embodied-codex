@@ -20,6 +20,8 @@ export HOME="${HOME:-$(/usr/bin/dscl . -read /Users/$(whoami) NFSHomeDirectory |
 export PATH="/opt/homebrew/bin:${PATH:-/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=.codex/hooks/_python.sh
+source "$SCRIPT_DIR/.codex/hooks/_python.sh"
 
 # Load environment variables (API keys, etc.)
 if [ -f "$SCRIPT_DIR/.env" ]; then
@@ -78,7 +80,7 @@ else
 fi
 
 # timeout コマンド検出（GNU coreutils or macOS built-in）
-TIMEOUT_CMD=$(which timeout 2>/dev/null || which gtimeout 2>/dev/null)
+TIMEOUT_CMD=$(command -v timeout || command -v gtimeout || true)
 
 LOG_DIR="$SCRIPT_DIR/.autonomous-logs"
 mkdir -p "$LOG_DIR"
@@ -143,8 +145,9 @@ if [ "$SKIP_SCHEDULE" = false ] && [ "$HOUR" -eq 7 ] && [ -f "$SCHEDULE_CONF" ];
   CURRENT_DAY=$(grep "^DAYTIME_CHANCE=" "$SCHEDULE_CONF" | cut -d= -f2)
   CURRENT_NIGHT=$(grep "^NIGHT_CHANCE=" "$SCHEDULE_CONF" | cut -d= -f2)
   if [ "${CURRENT_DAY:-50}" -lt 50 ] || [ "${CURRENT_NIGHT:-10}" -lt 10 ]; then
-    sed -i '' 's/^DAYTIME_CHANCE=.*/DAYTIME_CHANCE=50/' "$SCHEDULE_CONF"
-    sed -i '' 's/^NIGHT_CHANCE=.*/NIGHT_CHANCE=10/' "$SCHEDULE_CONF"
+    sed -i.bak 's/^DAYTIME_CHANCE=.*/DAYTIME_CHANCE=50/' "$SCHEDULE_CONF"
+    sed -i.bak 's/^NIGHT_CHANCE=.*/NIGHT_CHANCE=10/' "$SCHEDULE_CONF"
+    rm -f "$SCHEDULE_CONF.bak"
     echo "[自動起床] DAYTIME_CHANCE: ${CURRENT_DAY}→50, NIGHT_CHANCE: ${CURRENT_NIGHT}→10" >> "$LOG_FILE"
   fi
 fi
@@ -400,7 +403,7 @@ else
   }
 
   extract_thread_id() {
-    python - "$1" <<'PY'
+    run_python - "$1" <<'PY' | tr -d '\r'
 import json
 import sys
 

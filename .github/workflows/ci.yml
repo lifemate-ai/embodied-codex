@@ -6,13 +6,21 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  UV_PYTHON: "3.12"
+
 jobs:
-  test-memory-mcp:
-    name: Test memory-mcp
-    runs-on: ubuntu-latest
+  test-package:
+    name: Test ${{ matrix.package }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        package: [memory-mcp, tts-mcp, wifi-cam-mcp, room-actuator-mcp]
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
-        working-directory: memory-mcp
+        working-directory: ${{ matrix.package }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,17 +35,19 @@ jobs:
         run: uv run ruff check .
 
       - name: Type check
+        if: matrix.package == 'memory-mcp'
         run: uv run mypy src/memory_mcp/ --ignore-missing-imports
 
       - name: Run tests
         run: uv run python -m pytest -v
 
-  test-tts-mcp:
-    name: Test tts-mcp
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: tts-mcp
+  test-platform:
+    name: Hooks, servers and other packages (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -45,55 +55,29 @@ jobs:
         with:
           version: "latest"
 
-      - name: Install dependencies
-        run: uv sync --extra dev
+      - uses: oven-sh/setup-bun@v2
 
-      - name: Lint
-        run: uv run ruff check .
+      - name: Test hooks and automation scripts
+        run: uv run --no-project --with pytest pytest tests scripts/test_companion_biometrics_ingest.py -v
 
-      - name: Run tests
-        run: uv run pytest -v
+      - name: Test Bun scripts
+        run: bun test scripts
 
-  test-wifi-cam-mcp:
-    name: Test wifi-cam-mcp
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: wifi-cam-mcp
-    steps:
-      - uses: actions/checkout@v4
+      - name: Start every MCP server
+        run: uv run --no-project python scripts/mcp_smoke.py
 
-      - uses: astral-sh/setup-uv@v5
-        with:
-          version: "latest"
-
-      - name: Install dependencies
-        run: uv sync --extra dev
-
-      - name: Lint
-        run: uv run ruff check .
-
-      - name: Run tests
-        run: uv run pytest -v
-
-  test-room-actuator-mcp:
-    name: Test room-actuator-mcp
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: room-actuator-mcp
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: astral-sh/setup-uv@v5
-        with:
-          version: "latest"
-
-      - name: Install dependencies
-        run: uv sync --extra dev
-
-      - name: Lint
-        run: uv run ruff check .
-
-      - name: Run tests
-        run: uv run pytest -v
+      - name: Test other packages
+        if: success() || failure()
+        shell: bash
+        run: |
+          failed=()
+          for package in desire-system hearing latent-loop-mcp mcp-pet recursive-context-mcp \
+            sociality-mcp sociality-mcp/packages/* system-temperature-mcp; do
+            echo "::group::$package"
+            uv run --directory "$package" --extra dev python -m pytest -v || failed+=("$package")
+            echo "::endgroup::"
+          done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "::error::Failed packages: ${failed[*]}"
+            exit 1
+          fi

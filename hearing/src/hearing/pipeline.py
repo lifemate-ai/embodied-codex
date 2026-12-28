@@ -11,10 +11,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import os
-import signal
 import sys
 
+from ._process import stop_worker
 from .config import (
     PID_FILE,
     SEGMENT_DIR,
@@ -118,26 +117,8 @@ class HearingPipeline:
 
         logger.info("Hearing pipeline stopping...")
 
-        if self._worker_proc and self._worker_proc.returncode is None:
-            try:
-                # Send SIGTERM to the worker's process group
-                os.killpg(self._worker_proc.pid, signal.SIGTERM)
-            except (ProcessLookupError, PermissionError):
-                pass
-
-            try:
-                await asyncio.wait_for(self._worker_proc.wait(), timeout=10.0)
-            except asyncio.TimeoutError:
-                try:
-                    os.killpg(self._worker_proc.pid, signal.SIGKILL)
-                except (ProcessLookupError, PermissionError):
-                    pass
-                try:
-                    await asyncio.wait_for(
-                        self._worker_proc.wait(), timeout=5.0
-                    )
-                except asyncio.TimeoutError:
-                    pass
+        if self._worker_proc:
+            await stop_worker(self._worker_proc)
 
         PID_FILE.unlink(missing_ok=True)
         SEGMENT_DIR.joinpath(".worker_ready").unlink(missing_ok=True)
