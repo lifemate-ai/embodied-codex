@@ -15,7 +15,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS runs these packages in test-platform: hosted macOS runners are
+        # scarce, and jobs that wait too long for one are cancelled.
+        os: [ubuntu-latest, windows-latest]
         package: [memory-mcp, tts-mcp, wifi-cam-mcp, room-actuator-mcp]
     runs-on: ${{ matrix.os }}
     defaults:
@@ -71,7 +73,11 @@ jobs:
         shell: bash
         run: |
           failed=()
-          for package in desire-system hearing latent-loop-mcp mcp-pet recursive-context-mcp \
+          macos_only=()
+          if [ "$RUNNER_OS" = macOS ]; then
+            macos_only=(memory-mcp tts-mcp wifi-cam-mcp room-actuator-mcp)
+          fi
+          for package in ${macos_only[@]+"${macos_only[@]}"} desire-system hearing latent-loop-mcp mcp-pet recursive-context-mcp \
             sociality-mcp sociality-mcp/packages/* system-temperature-mcp; do
             echo "::group::$package"
             uv run --directory "$package" --extra dev python -m pytest -v || failed+=("$package")
