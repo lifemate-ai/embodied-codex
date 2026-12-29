@@ -7,8 +7,7 @@ ElevenLabs の任意のボイス × Twilio でモーニングコールをかけ�
 ### 1. 依存関係インストール
 
 ```bash
-cd morning-call-mcp
-uv sync
+uv sync   # リポジトリ直下で実行
 ```
 
 ### 2. cloudflared インストール（推奨）

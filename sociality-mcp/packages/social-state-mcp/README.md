@@ -17,8 +17,7 @@ Example MCP config:
   "mcpServers": {
     "social-state": {
       "command": "uv",
-      "args": ["run", "social-state-mcp"],
-      "cwd": "/path/to/embodied-claude/social-state-mcp"
+      "args": ["run", "--directory", "/path/to/embodied-codex", "social-state-mcp"]
     }
   }
 }

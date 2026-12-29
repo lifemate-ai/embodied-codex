@@ -1,6 +1,6 @@
 """Start every MCP server (.codex/config.toml.example and hearing) and complete a handshake.
 
-Usage: uv run --no-project --python 3.12 python scripts/mcp_smoke.py [server ...]
+Usage: uv run scripts/mcp_smoke.py [server ...]
 """
 
 from __future__ import annotations

@@ -11,7 +11,7 @@ testing.
 
 ```bash
 cp ../examples/configs/socialPolicy.example.toml ../socialPolicy.toml
-uv sync
+uv sync   # at the repository root
 ```
 
 The shared SQLite database defaults to `~/.claude/sociality/social.db`. Override with

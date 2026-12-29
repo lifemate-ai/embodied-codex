@@ -7,7 +7,7 @@ MCP server for searching X (Twitter) in real-time via xAI Grok live search.
 ```bash
 cp .env.example .env
 # Fill in your XAI_API_KEY
-uv sync
+uv sync   # at the repository root
 ```
 
 ## MCP Tools

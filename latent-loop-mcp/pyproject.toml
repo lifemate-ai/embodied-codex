@@ -9,17 +9,10 @@ description = "The part of the brain that thinks things over, for AI - inspectab
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "mcp>=1.0.0",
+    "mcp>=1.0.0,<2",
     "pydantic>=2.7.0",
     "python-dotenv>=1.0.0",
     "tomli>=2.0; python_version < '3.11'",
-]
-
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0.0",
-    "pytest-asyncio>=0.23.0",
-    "ruff>=0.3.0",
 ]
 
 [project.scripts]

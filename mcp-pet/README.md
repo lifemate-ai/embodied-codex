@@ -39,11 +39,8 @@ PET_VISION_ONVIF_PASSWORD=your-password
 ### 2. 実行
 
 ```bash
-# 依存解決
+# 依存解決（リポジトリ直下で実行。PTZカメラ用の依存も入る）
 uv sync
-
-# PTZカメラも使う場合
-uv sync --extra ptz
 
 # 起動（MCP のみ）
 uv run mcp-pet

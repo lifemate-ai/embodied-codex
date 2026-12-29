@@ -26,8 +26,7 @@ This MCP server provides long-term memory capabilities for AI assistants using *
 ## Installation
 
 ```bash
-cd memory-mcp
-uv sync
+uv sync   # at the repository root
 uv run memory-mcp
 ```
 
@@ -313,8 +312,9 @@ Add to your `~/.claude/settings.json`:
 ## Development
 
 ```bash
-# Install dev dependencies
-uv sync --all-extras
+# Install dependencies (at the repository root)
+uv sync
+cd memory-mcp
 
 # Run tests
 uv run pytest

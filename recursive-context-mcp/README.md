@@ -26,8 +26,7 @@ the model or sub-agent that needs them.
 ## Setup
 
 ```bash
-cd recursive-context-mcp
-uv sync
+uv sync   # at the repository root
 uv run recursive-context-mcp
 ```
 

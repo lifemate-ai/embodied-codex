@@ -65,8 +65,7 @@ microphones, or speakers.
 - **Light / climate controller** (hands / thermoregulation, optional): Home Assistant or Nature Remo
 
 ### Software
-- Python 3.10+
-- uv (Python package manager)
+- uv (Python package manager; it also installs Python 3.12)
 - ffmpeg 5+ (image/audio capture)
 - OpenCV (USB camera)
 - Pillow (visual memory image resize/base64 encoding)
@@ -78,33 +77,49 @@ microphones, or speakers.
 
 ## Setup
 
-### 1. Clone the repository
+### 1. Run the setup
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run the same
+commands on Linux, macOS, or Windows:
 
 ```bash
 git clone https://github.com/lifemate-ai/embodied-codex.git
 cd embodied-codex
+uv run scripts/setup.py
 ```
 
-### 2. Set up each MCP server
+Then run `codex` in this directory and trust the project when asked. That one command
+
+- installs every server into a single `.venv` (Python 3.12 included; about 8 GB on Linux,
+  mostly the GPU libraries of PyTorch),
+- writes `.codex/config.toml` with your checkout path and enables the servers that need no
+  hardware or credentials: `memory`, `sociality`, `latent-loop`, `recursive-context`, and
+  `system-temperature`,
+- downloads the embedding model of `memory` (about 1 GB), and
+- starts each enabled server once to check that it works.
+
+To add body parts that need a device or an account, name them. This enables them and creates
+their `.env` files for you to fill in:
+
+```bash
+uv run scripts/setup.py wifi-eyes voice
+```
+
+It is safe to run again: an existing `.codex/config.toml` keeps your settings, and an existing
+`.env` is never touched. `uv run scripts/setup.py --help` lists the server names.
+
+### 2. Prepare the devices and accounts
+
+Only needed for the servers you added by name.
 
 #### ip-webcam-mcp (Android Smartphone)
 
 The easiest way to get started — no dedicated camera needed. Just install the free "[IP Webcam](https://play.google.com/store/apps/details?id=com.pas.webcam)" app on your Android smartphone.
 
-```bash
-cd ip-webcam-mcp
-uv sync
-```
-
 Configure Codex using the project-local `.codex/config.toml` as described in
 [Codex CLI Configuration](#3-codex-cli-configuration).
 
 #### usb-eyes-mcp (Eyes: USB Camera)
-
-```bash
-cd usb-eyes-mcp
-uv sync
-```
 
 On WSL2, you need to forward the USB camera:
 ```powershell
@@ -120,14 +135,7 @@ For outside, indoor, bedside, or additional cameras, keep one MCP registration a
 create a dedicated inventory from [`wifi-cameras.toml.example`](./wifi-cameras.toml.example).
 See the [multi-camera setup](./wifi-eyes-mcp/README.md#複数の場所のカメラを使う).
 
-```bash
-cd wifi-eyes-mcp
-uv sync
-
-# Set environment variables
-cp .env.example .env
-# Edit .env to set camera IP, username, and password (see below)
-```
+Set the camera IP address, username, and password in `wifi-eyes-mcp/.env` (see below).
 
 ##### Tapo Camera Configuration (common pitfall):
 
@@ -149,49 +157,11 @@ This is the tricky part. You need to create a **camera local account**, NOT a TP
 8. Select "Voice Assistant" from the "Me" tab
 9. Turn on "Third-party Integration" at the bottom
 
-#### memory-mcp (Long-term Memory)
-
-```bash
-cd memory-mcp
-uv sync
-```
-
-#### sociality-mcp (Social Cognition)
-
-```bash
-cd sociality-mcp
-uv sync
-```
-
-#### x-mcp (X / Social Feed)
-
-```bash
-cd x-mcp
-uv sync
-```
-
-#### latent-loop-mcp (Latent Cognition)
-
-```bash
-cd latent-loop-mcp
-uv sync
-```
-
-#### recursive-context-mcp (Context Workspace)
-
-```bash
-cd recursive-context-mcp
-uv sync
-```
-
 #### voice-mcp (Voice)
 
 ```bash
-cd voice-mcp
-uv sync
-
+# Edit voice-mcp/.env
 # For ElevenLabs:
-cp .env.example .env
 # Set ELEVENLABS_API_KEY in .env
 
 # For VOICEVOX (free & local):
@@ -218,11 +188,6 @@ cp .env.example .env
 
 #### system-temperature-mcp (Body Temperature)
 
-```bash
-cd system-temperature-mcp
-uv sync
-```
-
 > **Note**: Temperature sensors are not accessible on WSL2 or macOS. On native Windows, run
 > [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) as administrator and
 > enable *Options → Remote Web Server → Run*. Set `SYSTEM_TEMPERATURE_LHM_URL` if you do not use
@@ -233,14 +198,11 @@ uv sync
 Uses a Tuya-compatible robot vacuum as AI legs for room navigation.
 
 ```bash
-cd legs-mcp
-uv sync
-
-cp .env.example .env
-# Set the following in .env:
+# legs-mcp/.env
 #   TUYA_DEVICE_ID=    (device ID shown in the Tuya app)
-#   TUYA_IP_ADDRESS=   (vacuum's IP address)
-#   TUYA_LOCAL_KEY=    (local key obtained via tinytuya wizard)
+#   TUYA_API_KEY=      (Access ID of your Tuya cloud project)
+#   TUYA_API_SECRET=   (Access Secret of the same project)
+#   TUYA_API_REGION=   (data center region, e.g. us, eu, cn)
 ```
 
 ##### Supported Devices
@@ -249,49 +211,25 @@ Any Wi-Fi robot vacuum controllable via the Tuya / SmartLife app should work (te
 
 > **Note**: Most compatible models support **2.4GHz Wi-Fi only**. 5GHz won't work.
 
-##### Getting the Local Key
+##### Getting the API key
 
-Use the [tinytuya](https://github.com/jasonacox/tinytuya) wizard:
-
-```bash
-pip install tinytuya
-python -m tinytuya wizard
-```
-
-See the [tinytuya documentation](https://github.com/jasonacox/tinytuya?tab=readme-ov-file#setup-wizard---getting-local-keys) for details.
+Create a cloud project at [iot.tuya.com](https://iot.tuya.com) and link your Tuya / SmartLife app account.
+The [tinytuya documentation](https://github.com/jasonacox/tinytuya?tab=readme-ov-file#setup-wizard---getting-local-keys)
+shows each step.
 
 #### room-actuator-mcp (Hands, Thermoregulation)
 
 Use room lights and air conditioners as first actuators: change the environment, then verify the result with the camera.
 
-```bash
-cd room-actuator-mcp
-uv sync
-
-cp .env.example .env
-# Edit .env for either Home Assistant or Nature Remo (see room-actuator-mcp/README.md)
-```
+Edit `room-actuator-mcp/.env` for either Home Assistant or Nature Remo
+(see [its README](./room-actuator-mcp/README.md)).
 
 ### 3. Codex CLI Configuration
 
 Manage this repository's MCP inventory and on/off switches in `.codex/config.toml`.
 
-1. From the repository root, copy `.codex/config.toml.example` to `.codex/config.toml`.
-2. Replace `/path/to/embodied-codex` with the absolute checkout path.
-   Forward slashes also work on Windows, for example `C:/dev/embodied-codex`.
-3. Run `uv sync` in each selected package and configure its `.env` and hardware per its README.
-4. Change `enabled = false` to `true` in the `[mcp_servers.<name>]` sections you need.
-5. Trust this project, then restart Codex from this directory.
-
-```powershell
-# Run at the repository root once; preserve an existing local config.
-if (!(Test-Path .codex/config.toml)) {
-    Copy-Item .codex/config.toml.example .codex/config.toml
-}
-# After replacing paths and enabling selected servers:
-codex mcp list
-codex
-```
+The setup creates it from `.codex/config.toml.example`. Change `enabled` in a
+`[mcp_servers.<name>]` section to turn a server on or off, then restart Codex.
 
 Use `codex mcp list` for configured servers and `/mcp` inside Codex for connection status.
 Being listed does not establish a successful connection. All 14 servers are disabled in the template.
@@ -309,6 +247,13 @@ this project. See the official
 [configuration](https://learn.chatgpt.com/docs/config-file/config-basic) and
 [MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) documentation.
 
+#### Upgrading from one environment per server
+
+All packages now share the `.venv` and `uv.lock` at the repository root. After `git pull`, run
+`uv run scripts/setup.py` once. Your `.codex/config.toml` and `.env` files keep working, and the old
+`.venv` directories inside the packages can be deleted. Run `uv sync` only at the root: inside a
+package it removes the other servers' dependencies from the shared environment.
+
 #### Upgrading from the old server names
 
 Four servers were renamed after the body part they give:
@@ -322,8 +267,8 @@ Four servers were renamed after the body part they give:
 
 The old names no longer work. In an existing checkout:
 
-1. Move each `.env` from the old directory to the new one (Git does not move ignored files),
-   then run `uv sync` in the new directory. The old directory can then be deleted.
+1. Move each `.env` from the old directory to the new one (Git does not move ignored files).
+   The old directory can then be deleted.
 2. In `.codex/config.toml`, replace the old directory and command names in `args`, and rename the
    sections to `usb-eyes`, `wifi-eyes`, `voice` (formerly `elevenlabs-t2s`), and `legs`.
    Update any tool names in your own prompts, such as `mcp__wifi-cam__see` → `mcp__wifi-eyes__see`.
@@ -783,7 +728,6 @@ cp autonomous-mcp.json.example autonomous-mcp.json
 cd desire-system
 cp .env.example .env
 # Edit .env to set COMPANION_NAME etc.
-uv sync
 ```
 
 3. **Grant execution permission**

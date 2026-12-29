@@ -220,7 +220,7 @@ def main() -> None:
     # jurigged hot-reload (watches src/ for live code changes)
     try:
         import jurigged
-        jurigged.watch(poll=True)
+        jurigged.watch(logger=None, poll=True)
         logging.getLogger(__name__).info("jurigged hot-reload enabled")
     except Exception:
         pass

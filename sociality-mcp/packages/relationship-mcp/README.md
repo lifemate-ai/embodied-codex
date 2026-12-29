@@ -21,8 +21,7 @@ Example MCP config:
   "mcpServers": {
     "relationship": {
       "command": "uv",
-      "args": ["run", "relationship-mcp"],
-      "cwd": "/path/to/embodied-claude/relationship-mcp"
+      "args": ["run", "--directory", "/path/to/embodied-codex", "relationship-mcp"]
     }
   }
 }

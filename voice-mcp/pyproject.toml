@@ -4,7 +4,7 @@ version = "0.2.0"
 description = "A voice for AI - speak out loud through ElevenLabs or VOICEVOX (MCP server)"
 requires-python = ">=3.10"
 dependencies = [
-    "mcp>=1.0.0",
+    "mcp>=1.0.0,<2",
     "python-dotenv>=1.0.0",
     "tomli>=2.0; python_version < '3.11'",
 ]
@@ -12,13 +12,6 @@ dependencies = [
 [project.optional-dependencies]
 elevenlabs = ["elevenlabs>=1.0.0"]
 all = ["elevenlabs>=1.0.0"]
-dev = [
-    "elevenlabs>=1.0.0",
-    "pytest>=8.0.0",
-    "pytest-asyncio>=0.23.0",
-    "ruff>=0.3.0",
-    "jurigged>=0.6.0",
-]
 
 [project.scripts]
 voice-mcp = "voice_mcp.server:main"

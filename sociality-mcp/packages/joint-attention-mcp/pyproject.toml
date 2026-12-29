@@ -9,16 +9,9 @@ description = "Following another's gaze for AI - scene grounding and joint atten
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "mcp[cli]>=1.26.0",
+    "mcp[cli]>=1.26.0,<2",
     "pydantic>=2.7.0",
     "social-core",
-]
-
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0.0",
-    "pytest-asyncio>=0.23.0",
-    "ruff>=0.3.0",
 ]
 
 [project.scripts]
@@ -26,9 +19,6 @@ joint-attention-mcp = "joint_attention_mcp.server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/joint_attention_mcp"]
-
-[tool.uv.sources]
-social-core = { path = "../social-core" }
 
 [tool.ruff]
 line-length = 100

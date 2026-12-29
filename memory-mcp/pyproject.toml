@@ -9,7 +9,7 @@ description = "A brain that remembers for AI - long-term memory across sessions 
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "mcp>=1.0.0",
+    "mcp>=1.0.0,<2",
     "python-dotenv>=1.0.0",
     "Pillow>=10.0.0",
     "sentence-transformers>=2.0.0",
@@ -17,14 +17,6 @@ dependencies = [
     "sudachipy>=0.6.10",
     "sudachidict-core>=20260116",
     "tomli>=2.0; python_version < '3.11'",
-]
-
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0.0",
-    "pytest-asyncio>=0.23.0",
-    "ruff>=0.3.0",
-    "jurigged>=0.6.0",
 ]
 
 [project.scripts]
@@ -50,8 +42,3 @@ testpaths = ["tests"]
 python_version = "3.10"
 ignore_missing_imports = true
 warn_unused_ignores = true
-
-[dependency-groups]
-dev = [
-    "mypy>=1.19.1",
-]

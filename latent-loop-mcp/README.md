@@ -18,8 +18,7 @@ halting says to stop.
 ## Setup
 
 ```bash
-cd latent-loop-mcp
-uv sync --extra dev
+uv sync   # at the repository root
 ```
 
 Behavior defaults are read from the repo root `mcpBehavior.toml` under `[latent_loop]`.

@@ -1,8 +1,7 @@
 # Project-local MCP inventory for embodied-codex.
-# Copy to .codex/config.toml and replace /path/to/embodied-codex with your
-# absolute checkout path (on Windows use forward slashes, e.g. C:/dev/embodied-codex).
-# All servers start disabled. Set enabled = true only for the servers you need.
-# Install dependencies with uv sync in each selected package before enabling it.
+# `uv run scripts/setup.py` at the repository root creates .codex/config.toml from this
+# file, fills in your checkout path, and enables the servers that need no hardware.
+# Set enabled = true only for the servers you need.
 # Keep credentials in package .env files / environment variables; see package READMEs.
 # This file configures this trusted project only; user-level MCPs can still be inherited.
 # Keep the existing server ID lighting for compatibility.
