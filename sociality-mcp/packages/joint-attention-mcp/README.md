@@ -18,8 +18,7 @@ Example MCP config:
   "mcpServers": {
     "joint-attention": {
       "command": "uv",
-      "args": ["run", "joint-attention-mcp"],
-      "cwd": "/path/to/embodied-claude/joint-attention-mcp"
+      "args": ["run", "--directory", "/path/to/embodied-codex", "joint-attention-mcp"]
     }
   }
 }

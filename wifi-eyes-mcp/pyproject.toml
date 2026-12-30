@@ -9,7 +9,7 @@ description = "Eyes, neck and ears for AI - look around and listen through a Wi-
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "mcp>=1.0.0",
+    "mcp>=1.0.0,<2",
     "onvif-zeep-async>=4.0.0",
     "python-dotenv>=1.0.0",
     "httpx>=0.27.0",
@@ -18,12 +18,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = [
-    "pytest>=8.0.0",
-    "pytest-asyncio>=0.23.0",
-    "ruff>=0.3.0",
-    "jurigged>=0.6.0",
-]
 transcribe = [
     "openai-whisper>=20231117",
 ]

@@ -9,16 +9,9 @@ description = "A sense of tact for AI - social boundaries and consent (MCP serve
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "mcp[cli]>=1.26.0",
+    "mcp[cli]>=1.26.0,<2",
     "pydantic>=2.7.0",
     "social-core",
-]
-
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0.0",
-    "pytest-asyncio>=0.23.0",
-    "ruff>=0.3.0",
 ]
 
 [project.scripts]
@@ -26,9 +19,6 @@ boundary-mcp = "boundary_mcp.server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/boundary_mcp"]
-
-[tool.uv.sources]
-social-core = { path = "../social-core" }
 
 [tool.ruff]
 line-length = 100

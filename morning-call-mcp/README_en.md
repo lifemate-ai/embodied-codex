@@ -7,8 +7,7 @@ MCP server for making morning calls using any ElevenLabs voice via Twilio.
 ### 1. Install dependencies
 
 ```bash
-cd morning-call-mcp
-uv sync
+uv sync   # at the repository root
 ```
 
 ### 2. Install cloudflared (recommended)

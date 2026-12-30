@@ -16,8 +16,7 @@ Example MCP config:
   "mcpServers": {
     "self-narrative": {
       "command": "uv",
-      "args": ["run", "self-narrative-mcp"],
-      "cwd": "/path/to/embodied-claude/self-narrative-mcp"
+      "args": ["run", "--directory", "/path/to/embodied-codex", "self-narrative-mcp"]
     }
   }
 }

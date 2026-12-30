@@ -64,8 +64,7 @@ CI では 3 つの OS すべてでテストと全サーバーの起動を確認�
 - **照明・空調コントローラ**（手・体温調節用、任意）: Home Assistant または Nature Remo
 
 ### ソフトウェア
-- Python 3.10+
-- uv（Python パッケージマネージャー）
+- uv（Python パッケージマネージャー。Python 3.12 も自動で入る）
 - ffmpeg 5+（画像・音声キャプチャ用）
 - OpenCV（USB カメラ用）
 - Pillow（視覚記憶の画像リサイズ・base64エンコード用）
@@ -77,33 +76,48 @@ CI では 3 つの OS すべてでテストと全サーバーの起動を確認�
 
 ## セットアップ
 
-### 1. リポジトリのクローン
+### 1. セットアップの実行
+
+[uv](https://docs.astral.sh/uv/getting-started/installation/) をインストールしてから、次を実行する。
+Linux、macOS、Windows で同じコマンドが使える。
 
 ```bash
 git clone https://github.com/lifemate-ai/embodied-codex.git
 cd embodied-codex
+uv run scripts/setup.py
 ```
 
-### 2. 各 MCP サーバーのセットアップ
+終わったら、このディレクトリで `codex` を起動し、プロジェクトを信頼済みにする。このコマンド1つで次が完了する。
+
+- 全サーバーを1つの `.venv` にインストールする（Python 3.12 も自動で入る。Linux では約8GBで、
+  大半は PyTorch の GPU ライブラリ）
+- このリポジトリの絶対パスを入れた `.codex/config.toml` を作り、機器も認証情報も要らない
+  `memory`、`sociality`、`latent-loop`、`recursive-context`、`system-temperature` を有効にする
+- `memory` の埋め込みモデル（約1GB）をダウンロードする
+- 有効にした各サーバーを1回ずつ起動して、動くことを確認する
+
+機器やアカウントが必要な身体パーツは、名前を付けて実行すると追加できる。
+サーバーが有効になり、記入用の `.env` が作られる。
+
+```bash
+uv run scripts/setup.py wifi-eyes voice
+```
+
+何度実行してもよい。既存の `.codex/config.toml` の設定は残り、既存の `.env` には触らない。
+サーバー名の一覧は `uv run scripts/setup.py --help` で確認できる。
+
+### 2. 機器とアカウントの準備
+
+名前を付けて追加したサーバーだけ必要。
 
 #### ip-webcam-mcp（Android スマホ）
 
 専用カメラなしで使えるもっとも手軽な目。Android スマホに「[IP Webcam](https://play.google.com/store/apps/details?id=com.pas.webcam)」アプリ（無料）を入れるだけ。
 
-```bash
-cd ip-webcam-mcp
-uv sync
-```
-
 Codex の設定は
 後述の「[Codex CLI 設定](#3-codex-cli-設定)」に従い、プロジェクトの `.codex/config.toml` で行う。
 
 #### usb-eyes-mcp（目: USB カメラ）
-
-```bash
-cd usb-eyes-mcp
-uv sync
-```
 
 WSL2 の場合、USB カメラを転送する必要がある：
 ```powershell
@@ -119,14 +133,7 @@ usbipd attach --wsl --busid <BUSID>
 [`wifi-cameras.toml.example`](./wifi-cameras.toml.example) から専用設定を作る。
 設定方法は [Wi-Fi カメラの複数台設定](./wifi-eyes-mcp/README.md#複数の場所のカメラを使う) を参照。
 
-```bash
-cd wifi-eyes-mcp
-uv sync
-
-# 環境変数を設定
-cp .env.example .env
-# .env を編集してカメラのIP、ユーザー名、パスワードを設定（後述）
-```
+カメラの IP アドレス、ユーザー名、パスワードを `wifi-eyes-mcp/.env` に書く（後述）。
 
 ##### Tapo カメラの設定（ハマりやすいので注意）：
 
@@ -173,49 +180,11 @@ cp .env.example .env
 
 9. 下部にある「サードパーティ連携」をオフからオンにしておきます
 
-#### memory-mcp（長期記憶）
-
-```bash
-cd memory-mcp
-uv sync
-```
-
-#### sociality-mcp（社会認知）
-
-```bash
-cd sociality-mcp
-uv sync
-```
-
-#### x-mcp（X / ソーシャルフィード）
-
-```bash
-cd x-mcp
-uv sync
-```
-
-#### latent-loop-mcp（潜在認知）
-
-```bash
-cd latent-loop-mcp
-uv sync
-```
-
-#### recursive-context-mcp（文脈ワークスペース）
-
-```bash
-cd recursive-context-mcp
-uv sync
-```
-
 #### voice-mcp（声）
 
 ```bash
-cd voice-mcp
-uv sync
-
+# voice-mcp/.env を編集する
 # ElevenLabs を使う場合:
-cp .env.example .env
 # .env に ELEVENLABS_API_KEY を設定
 
 # VOICEVOX を使う場合（無料・ローカル）:
@@ -242,11 +211,6 @@ cp .env.example .env
 
 #### system-temperature-mcp（体温感覚）
 
-```bash
-cd system-temperature-mcp
-uv sync
-```
-
 > **注意**: WSL2 環境では温度センサーにアクセスできないため動作しません。
 
 #### legs-mcp（足）
@@ -254,14 +218,11 @@ uv sync
 Tuya 対応ロボット掃除機を「足」として使い、部屋を移動できます。
 
 ```bash
-cd legs-mcp
-uv sync
-
-cp .env.example .env
-# .env に以下を設定:
+# legs-mcp/.env
 #   TUYA_DEVICE_ID=（Tuyaアプリのデバイスに表示されるID）
-#   TUYA_IP_ADDRESS=（掃除機のIPアドレス）
-#   TUYA_LOCAL_KEY=（tinytuya wizardで取得するローカルキー）
+#   TUYA_API_KEY=（Tuya クラウドプロジェクトの Access ID）
+#   TUYA_API_SECRET=（同じプロジェクトの Access Secret）
+#   TUYA_API_REGION=（データセンターのリージョン。us、eu、cn など）
 ```
 
 ##### 対応機種
@@ -270,49 +231,24 @@ Tuya / SmartLife アプリで制御できる Wi-Fi 対応ロボット掃除機�
 
 > **注意**: 対応機種は **2.4GHz Wi-Fi 専用**のものが多いです。5GHz では接続できません。
 
-##### ローカルキーの取得
+##### API キーの取得
 
-[tinytuya](https://github.com/jasonacox/tinytuya) の wizard コマンドを使います：
-
-```bash
-pip install tinytuya
-python -m tinytuya wizard
-```
-
-詳しくは [tinytuya のドキュメント](https://github.com/jasonacox/tinytuya?tab=readme-ov-file#setup-wizard---getting-local-keys)を参照。
+[iot.tuya.com](https://iot.tuya.com) でクラウドプロジェクトを作り、Tuya / SmartLife アプリのアカウントを連携する。
+手順は [tinytuya のドキュメント](https://github.com/jasonacox/tinytuya?tab=readme-ov-file#setup-wizard---getting-local-keys)を参照。
 
 #### room-actuator-mcp（手・体温調節）
 
 部屋の照明とエアコンを最初の actuator として使う。環境を変えて、その結果をカメラで観察するための MCP。
 
-```bash
-cd room-actuator-mcp
-uv sync
-
-cp .env.example .env
-# Home Assistant または Nature Remo 向けに .env を編集（詳細は room-actuator-mcp/README.md）
-```
+Home Assistant または Nature Remo 向けに `room-actuator-mcp/.env` を編集する
+（詳細は [README](./room-actuator-mcp/README.md)）。
 
 ### 3. Codex CLI 設定
 
 このリポジトリ専用の MCP 一覧と有効・無効は `.codex/config.toml` で管理する。
 
-1. リポジトリ直下で `.codex/config.toml.example` を `.codex/config.toml` にコピーする。
-2. `/path/to/embodied-codex` を、このリポジトリの絶対パスに置き換える。
-   Windows でも `C:/dev/embodied-codex` のように `/` を使える。
-3. 使うパッケージで `uv sync` を実行し、各 README に従って `.env` や機器を設定する。
-4. 必要な `[mcp_servers.<名前>]` の `enabled = false` を `true` に変更する。
-5. このリポジトリを信頼済みにして、ここから Codex を起動し直す。
-
-```powershell
-# リポジトリ直下で実行（初回のみ。既存設定は上書きしない）
-if (!(Test-Path .codex/config.toml)) {
-    Copy-Item .codex/config.toml.example .codex/config.toml
-}
-# パスを置き換え、必要な enabled を true に編集した後
-codex mcp list
-codex
-```
+セットアップが `.codex/config.toml.example` から作成する。`[mcp_servers.<名前>]` の `enabled` を
+変えるとサーバーごとに有効・無効を切り替えられる。変更後は Codex を起動し直す。
 
 設定一覧は `codex mcp list`、接続状態は Codex 内の `/mcp` で確認する。
 一覧への表示だけでは接続成功を意味しない。テンプレートでは全14サーバーを無効にしている。
@@ -330,6 +266,13 @@ codex
 詳細は [Codex の設定仕様](https://learn.chatgpt.com/docs/config-file/config-basic) と
 [MCP 設定仕様](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) を参照。
 
+#### サーバーごとの環境からの移行
+
+全パッケージがリポジトリ直下の `.venv` と `uv.lock` を共有するようになった。`git pull` の後に
+`uv run scripts/setup.py` を1回実行する。既存の `.codex/config.toml` と `.env` はそのまま使え、
+各パッケージ内の古い `.venv` は削除してよい。`uv sync` はリポジトリ直下でだけ実行する。
+パッケージの中で実行すると、共有環境から他のサーバーの依存関係が消える。
+
 #### 旧サーバー名からの移行
 
 4つのサーバーを、担当する身体の部位に合わせて改名した。
@@ -343,8 +286,8 @@ codex
 
 旧名では動かない。既存の環境では次の作業が必要：
 
-1. 旧ディレクトリの `.env` を新ディレクトリへ移し（Git 管理対象外なので自動では移らない）、
-   新ディレクトリで `uv sync` を実行する。その後、旧ディレクトリは削除してよい。
+1. 旧ディレクトリの `.env` を新ディレクトリへ移し（Git 管理対象外なので自動では移らない）。
+   その後、旧ディレクトリは削除してよい。
 2. `.codex/config.toml` の `args` にある旧ディレクトリ名とコマンド名を新名に直し、セクション名を
    `usb-eyes`、`wifi-eyes`、`voice`（旧 `elevenlabs-t2s`）、`legs` に変える。自分のプロンプトに書いた
    ツール名も `mcp__wifi-cam__see` → `mcp__wifi-eyes__see` のように直す。
@@ -816,7 +759,6 @@ cp autonomous-mcp.json.example autonomous-mcp.json
 cd desire-system
 cp .env.example .env
 # .env を編集して COMPANION_NAME などを設定
-uv sync
 ```
 
 3. **スクリプトの実行権限を付与**

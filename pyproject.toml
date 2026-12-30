@@ -1,0 +1,91 @@
+[project]
+name = "embodied-codex"
+version = "0.1.0"
+description = "One uv workspace for every embodied-codex MCP server"
+requires-python = ">=3.12"
+dependencies = [
+    "desire-system",
+    "hearing",
+    "ip-webcam-mcp",
+    "latent-loop-mcp",
+    "legs-mcp",
+    "mcp-pet[ptz]",
+    "memory-mcp",
+    "morning-call-mcp",
+    "recursive-context-mcp",
+    "room-actuator-mcp",
+    "sociality-mcp",
+    "system-temperature-mcp",
+    "usb-eyes-mcp",
+    "voice-mcp[elevenlabs]",
+    "wifi-eyes-mcp[transcribe]",
+    "x-mcp",
+]
+
+[dependency-groups]
+dev = [
+    "freezegun>=1.5.0",
+    "jurigged>=0.6.0",
+    "mypy>=1.19.1",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.3.0",
+]
+
+[tool.uv]
+package = false
+# Without this the resolver prefers a newer numpy and falls back to a numba
+# release that does not build on current Python versions.
+constraint-dependencies = ["numba>=0.63"]
+# openai-whisper builds from source and needs pkg_resources, gone from newer setuptools.
+build-constraint-dependencies = ["setuptools<81"]
+
+[tool.uv.workspace]
+members = [
+    "desire-system",
+    "hearing",
+    "ip-webcam-mcp",
+    "latent-loop-mcp",
+    "legs-mcp",
+    "mcp-pet",
+    "memory-mcp",
+    "morning-call-mcp",
+    "recursive-context-mcp",
+    "room-actuator-mcp",
+    "sociality-mcp",
+    "sociality-mcp/packages/boundary-mcp",
+    "sociality-mcp/packages/joint-attention-mcp",
+    "sociality-mcp/packages/relationship-mcp",
+    "sociality-mcp/packages/self-narrative-mcp",
+    "sociality-mcp/packages/social-core",
+    "sociality-mcp/packages/social-state-mcp",
+    "system-temperature-mcp",
+    "usb-eyes-mcp",
+    "voice-mcp",
+    "wifi-eyes-mcp",
+    "x-mcp",
+]
+
+[tool.uv.sources]
+boundary-mcp = { workspace = true }
+desire-system = { workspace = true }
+hearing = { workspace = true }
+ip-webcam-mcp = { workspace = true }
+joint-attention-mcp = { workspace = true }
+latent-loop-mcp = { workspace = true }
+legs-mcp = { workspace = true }
+mcp-pet = { workspace = true }
+memory-mcp = { workspace = true }
+morning-call-mcp = { workspace = true }
+recursive-context-mcp = { workspace = true }
+relationship-mcp = { workspace = true }
+room-actuator-mcp = { workspace = true }
+self-narrative-mcp = { workspace = true }
+social-core = { workspace = true }
+social-state-mcp = { workspace = true }
+sociality-mcp = { workspace = true }
+system-temperature-mcp = { workspace = true }
+usb-eyes-mcp = { workspace = true }
+voice-mcp = { workspace = true }
+wifi-eyes-mcp = { workspace = true }
+x-mcp = { workspace = true }

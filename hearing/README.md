@@ -38,8 +38,7 @@ Claude Code 内で以下のツールを呼ぶ:
 ### 1. 依存関係のインストール
 
 ```bash
-cd hearing
-uv sync
+uv sync   # リポジトリ直下で実行
 ```
 
 ffmpeg も必要:

@@ -138,7 +138,7 @@ TAPO_PASSWORD=your-password # Tapoカメラ（TP-Linkアカウントではない
 #### 依存関係のインストール
 
 ```bash
-uv sync
+uv sync   # リポジトリ直下で実行
 ```
 
 #### 動作確認

@@ -22,8 +22,7 @@ Example MCP config:
   "mcpServers": {
     "boundary": {
       "command": "uv",
-      "args": ["run", "boundary-mcp"],
-      "cwd": "/path/to/embodied-claude/boundary-mcp"
+      "args": ["run", "--directory", "/path/to/embodied-codex", "boundary-mcp"]
     }
   }
 }

@@ -31,8 +31,8 @@ This is meant to be a first "hand"-like actuator surface: change the room, then 
 ## Setup
 
 ```bash
+uv sync   # at the repository root
 cd room-actuator-mcp
-uv sync
 cp .env.example .env
 ```
 
@@ -104,7 +104,6 @@ codex mcp add room-actuator \
 ## Testing
 
 ```bash
-uv sync --extra dev
 uv run ruff check .
 uv run python -m pytest -v
 ```

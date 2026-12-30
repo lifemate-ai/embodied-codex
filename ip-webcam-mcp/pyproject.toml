@@ -4,16 +4,10 @@ version = "0.1.0"
 description = "Eyes for AI - see through an Android phone running IP Webcam (MCP server)"
 requires-python = ">=3.10"
 dependencies = [
-    "mcp>=1.0.0",
+    "mcp>=1.0.0,<2",
     "httpx>=0.25.0",
     "pillow>=10.0.0",
     "tomli>=2.0; python_version < '3.11'",
-]
-
-[project.optional-dependencies]
-dev = [
-    "ruff>=0.3.0",
-    "jurigged>=0.6.0",
 ]
 
 [project.scripts]

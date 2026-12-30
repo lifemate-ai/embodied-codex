@@ -3,8 +3,8 @@
 ## Overview
 This repository contains MCP servers and support scripts that give Codex CLI a lightweight
 physical body: eyes, neck, ears, voice, long-term memory, room actuators, and optional
-legs. Each server is an independent package with its own `pyproject.toml` and can be
-run on its own.
+legs. Each server is a package with its own `pyproject.toml` and can be run on its own. All packages
+belong to one uv workspace and share the `.venv` and `uv.lock` at the repository root.
 
 ## Project Structure & Module Organization
 - `usb-eyes-mcp/`: Eyes: USB webcam (`src/usb_eyes_mcp/`).
@@ -26,16 +26,23 @@ run on its own.
 - Docs: `README.md`, `README-ja.md`, and `docs/`.
 
 ## Build, Test, and Development Commands
-Run commands from the relevant subproject directory.
+Run at the repository root:
 
-- `uv sync`: Install runtime dependencies.
-- `uv sync --extra dev`: Install development dependencies when the project defines them.
+- `uv run scripts/setup.py`: Install everything, configure Codex, and check that the servers start.
+- `uv sync`: Install all packages and development dependencies. Never run it inside a subproject:
+  that removes the other servers' dependencies from the shared `.venv`.
+- `uv lock`: Update `uv.lock` after changing any `pyproject.toml`.
+- `uv run --project "$PWD" --directory sociality-mcp/packages/<name> pytest -v`: Test a package
+  nested in `sociality-mcp`; uv does not find the workspace from inside those directories.
+
+Run from the relevant subproject directory:
+
 - `uv run <server-name>`: Start a server, for example `uv run wifi-eyes-mcp`.
 - `uv run pytest -v`: Run tests for that subproject.
 - `uv run ruff check .`: Run Ruff where configured.
 
 ## Coding Style & Naming Conventions
-- Python 3.10+ baseline unless a subproject states otherwise.
+- Python 3.12 (pinned by the root `.python-version`).
 - Use 4-space indentation and `snake_case` for Python modules.
 - Keep tests under each package's `tests/` directory and name them `test_*.py`.
 - Prefer asyncio for new concurrent code.

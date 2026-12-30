@@ -61,14 +61,18 @@ embodied-codex/
 ### Python プロジェクト共通
 
 - **パッケージマネージャー**: uv
-- **Python バージョン**: 3.10+
+- **Python バージョン**: 3.12（root `.python-version` で固定）
+- **workspace**: 全パッケージが root の `.venv` と `uv.lock` を共有。`uv sync` は root でだけ実行する
 - **テストフレームワーク**: pytest + pytest-asyncio
 - **リンター**: ruff
 - **非同期**: asyncio ベース
 
 ```bash
-# 依存関係インストール（dev含む）
-uv sync --extra dev
+# 一発セットアップ（インストール・Codex 設定・起動確認）
+uv run scripts/setup.py
+
+# 依存関係インストール（dev含む、root で実行）
+uv sync
 
 # リント
 uv run ruff check .

@@ -5,16 +5,8 @@ description = "Inner drives for AI - the desires that rise in Kokone's body over
 requires-python = ">=3.10"
 dependencies = [
     "chromadb>=0.5.0",
-    "mcp>=1.0.0",
+    "mcp>=1.0.0,<2",
     "python-dotenv>=1.0.0",
-]
-
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0.0",
-    "pytest-asyncio>=0.23.0",
-    "ruff>=0.3.0",
-    "freezegun>=1.5.0",
 ]
 
 [project.scripts]

@@ -20,9 +20,6 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         package: [memory-mcp, voice-mcp, wifi-eyes-mcp, room-actuator-mcp]
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: ${{ matrix.package }}
     steps:
       - uses: actions/checkout@v4
 
@@ -31,17 +28,17 @@ jobs:
           version: "latest"
 
       - name: Install dependencies
-        run: uv sync --extra dev
+        run: uv sync --locked
 
       - name: Lint
-        run: uv run ruff check .
+        run: uv run --directory ${{ matrix.package }} ruff check .
 
       - name: Type check
         if: matrix.package == 'memory-mcp'
-        run: uv run mypy src/memory_mcp/ --ignore-missing-imports
+        run: uv run --directory memory-mcp mypy src/memory_mcp/ --ignore-missing-imports
 
       - name: Run tests
-        run: uv run python -m pytest -v
+        run: uv run --directory ${{ matrix.package }} python -m pytest -v
 
   test-platform:
     name: Hooks, servers and other packages (${{ matrix.os }})
@@ -59,14 +56,17 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
 
+      - name: Set up in one command
+        run: uv run --locked scripts/setup.py
+
       - name: Test hooks and automation scripts
-        run: uv run --no-project --with pytest pytest tests scripts/test_companion_biometrics_ingest.py -v
+        run: uv run pytest tests scripts/test_companion_biometrics_ingest.py -v
 
       - name: Test Bun scripts
         run: bun test scripts
 
       - name: Start every MCP server
-        run: uv run --no-project python scripts/mcp_smoke.py
+        run: uv run scripts/mcp_smoke.py
 
       - name: Test other packages
         if: success() || failure()
@@ -80,7 +80,7 @@ jobs:
           for package in ${macos_only[@]+"${macos_only[@]}"} desire-system hearing latent-loop-mcp mcp-pet recursive-context-mcp \
             sociality-mcp sociality-mcp/packages/* system-temperature-mcp; do
             echo "::group::$package"
-            uv run --directory "$package" --extra dev python -m pytest -v || failed+=("$package")
+            uv run --project "$PWD" --directory "$package" python -m pytest -v || failed+=("$package")
             echo "::endgroup::"
           done
           if [ "${#failed[@]}" -gt 0 ]; then
